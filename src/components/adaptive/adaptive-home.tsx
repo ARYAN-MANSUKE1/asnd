@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AnimatePresence,
   motion,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -50,7 +49,7 @@ function ProblemExplorer() {
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={problem.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25, ease: easing }}
-          className="relative overflow-hidden rounded-[30px] border border-line bg-paper-2 p-6 sm:p-8 lg:p-10">
+          className="relative overflow-hidden rounded-[30px] border border-white/70 bg-white/65 p-6 shadow-[0_24px_64px_-48px_rgba(34,48,77,.28)] backdrop-blur-xl sm:p-8 lg:p-10">
           <div aria-hidden className="absolute -right-16 -top-16 size-52 rounded-full border border-night/10" />
           <p className="eyebrow eyebrow-dot">A common operational pattern</p>
           <h3 className="mt-3 max-w-2xl font-heading text-2xl font-semibold">{problem.label}</h3>
@@ -84,30 +83,24 @@ function IndustryGrid({ selected, onSelect }: { selected: string; onSelect: (id:
 function WorkflowStory({ item }: { item: Experience }) {
   const [view, setView] = useState<"today" | "redesigned">("today");
   const [activeStage, setActiveStage] = useState(0);
-  const storyRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: storyRef, offset: ["start start", "end end"] });
   const steps = view === "today" ? item.today : item.redesigned;
   const stageIndex = Math.min(activeStage, steps.length - 1);
   const improvement = item.redesigned[Math.min(stageIndex, item.redesigned.length - 1)];
-  useMotionValueEvent(scrollYProgress, "change", (progress) => {
-    const index = Math.min(steps.length - 1, Math.floor(Math.max(0, progress) * steps.length));
-    setActiveStage((current) => current === index ? current : index);
-  });
-
   return (
-    <div ref={storyRef} className="grid items-start gap-8 lg:grid-cols-[.95fr_1.05fr] lg:gap-12">
+    <div className="grid items-start gap-8 lg:grid-cols-[.95fr_1.05fr] lg:gap-12">
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="overflow-hidden rounded-[30px] border border-line bg-white shadow-[0_30px_80px_-55px_rgba(34,48,77,.45)]">
-          <div className="border-b border-line bg-paper px-5 py-4 sm:px-6">
+        <div className="overflow-hidden rounded-[30px] border border-white/80 bg-white/88 shadow-[0_30px_80px_-55px_rgba(34,48,77,.45)] backdrop-blur-xl">
+          <div className="border-b border-line/80 bg-paper/80 px-5 py-4 backdrop-blur-md sm:px-6">
             <div className="flex items-center justify-between gap-3"><p className="text-[11px] font-semibold uppercase tracking-[.13em] text-ink-3">Illustrative workflow</p><span className="rounded-full bg-signal-soft px-2.5 py-1 text-[10px] font-semibold text-ink">No live systems</span></div>
             <h3 className="mt-2 font-heading text-xl font-semibold">{item.workflow}</h3>
             <div className="mt-4 flex rounded-full bg-white p-1 ring-1 ring-line" role="group" aria-label="Compare workflow"><button onClick={() => { setView("today"); setActiveStage(0); }} aria-pressed={view === "today"} className={`min-h-9 flex-1 rounded-full px-3 text-xs font-semibold transition-colors ${view === "today" ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}>Current process</button><button onClick={() => { setView("redesigned"); setActiveStage(0); }} aria-pressed={view === "redesigned"} className={`min-h-9 flex-1 rounded-full px-3 text-xs font-semibold transition-colors ${view === "redesigned" ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}>Possible redesign</button></div>
           </div>
           <div className="p-5 sm:p-6">
             <div className="relative space-y-2 before:absolute before:bottom-6 before:left-[14px] before:top-5 before:w-px before:bg-line">
-              {steps.map((step, index) => <button key={`${view}-${index}-${step}`} onClick={() => setActiveStage(index)} aria-current={stageIndex === index ? "step" : undefined} className={`relative flex min-h-10 w-full items-center gap-3 rounded-xl px-2 text-left text-[13px] transition-colors ${stageIndex === index ? "bg-paper font-semibold text-ink" : "text-ink-2 hover:bg-paper/60"}`}><span className={`z-10 grid size-6 shrink-0 place-items-center rounded-full border ${stageIndex === index ? "border-signal bg-signal text-white" : "border-line bg-white text-ink-3"}`}>{view === "redesigned" ? <Check size={12} /> : index + 1}</span>{step}</button>)}
+              <motion.span aria-hidden className="absolute left-[14px] top-5 z-[1] h-[calc(100%-2.75rem)] w-px origin-top bg-signal/70" animate={{ scaleY: stageIndex / Math.max(1, steps.length - 1) }} transition={{ duration: .32, ease: easing }} />
+              {steps.map((step, index) => <button key={`${view}-${index}-${step}`} onClick={() => setActiveStage(index)} onFocus={() => setActiveStage(index)} aria-current={stageIndex === index ? "step" : undefined} className={`relative flex min-h-10 w-full items-center gap-3 rounded-xl px-2 text-left text-[13px] transition-[background,color] duration-300 ${stageIndex === index ? "bg-paper font-semibold text-ink" : "text-ink-2 hover:bg-paper/60"}`}><motion.span animate={{ scale: stageIndex === index ? 1.06 : 1 }} transition={{ type: "spring", stiffness: 420, damping: 34 }} className={`z-10 grid size-6 shrink-0 place-items-center rounded-full border transition-[background,border-color,color] duration-300 ${stageIndex === index ? "border-signal bg-signal text-white shadow-[0_0_0_4px_rgba(214,111,70,.12)]" : view === "redesigned" && index < stageIndex ? "border-night bg-night text-white" : "border-line bg-white text-ink-3"}`}>{view === "redesigned" && index < stageIndex ? <Check size={12} /> : index + 1}</motion.span>{step}</button>)}
             </div>
-            <AnimatePresence mode="wait"><motion.div key={`${item.id}-${view}-${stageIndex}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: .2 }} className="mt-5 rounded-2xl bg-night p-4 text-white sm:p-5">
+            <AnimatePresence mode="wait"><motion.div key={`${item.id}-${view}-${stageIndex}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .24, ease: easing }} className="mt-5 min-h-[230px] rounded-2xl border border-white/10 bg-night p-4 text-white shadow-[0_14px_32px_-22px_rgba(34,48,77,.7)] sm:p-5">
               <p className="text-[10px] font-semibold uppercase tracking-[.15em] text-white/55">Stage {String(stageIndex + 1).padStart(2, "0")} · {view === "today" ? "current" : "redesigned"}</p>
               <h4 className="mt-2 font-heading text-lg font-semibold">{steps[stageIndex]}</h4>
               <p className="mt-2 text-[13px] leading-relaxed text-white/80">{view === "today" ? item.manualWork : `A possible next step: ${improvement}.`}</p>
@@ -119,12 +112,12 @@ function WorkflowStory({ item }: { item: Experience }) {
       </aside>
 
       <div className="space-y-3" aria-label="Workflow stages">
-        {steps.map((step, index) => <motion.article key={`${view}-${step}-${index}`} onViewportEnter={() => setActiveStage(index)} viewport={{ amount: .55, once: false }} onClick={() => setActiveStage(index)} className={`min-h-48 rounded-[24px] border p-5 transition-colors sm:min-h-[32vh] sm:p-7 ${stageIndex === index ? "border-signal/50 bg-signal-soft/40" : "border-line bg-white"}`}>
+        {steps.map((step, index) => <motion.article key={`${view}-${step}-${index}`} onViewportEnter={() => setActiveStage(index)} viewport={{ amount: .55, once: false }} className={`min-h-48 rounded-[24px] border p-5 transition-[background,border-color] duration-300 sm:min-h-[32vh] sm:p-7 ${stageIndex === index ? "border-signal/50 bg-signal-soft/40 shadow-[0_16px_40px_-34px_rgba(214,111,70,.55)]" : "border-line bg-white"}`}>
           <div className="flex items-start justify-between gap-4"><span className="text-[11px] font-semibold uppercase tracking-[.14em] text-ink-3">Step {String(index + 1).padStart(2, "0")}</span>{stageIndex === index && <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-signal">In focus</span>}</div>
           <h4 className="mt-4 font-heading text-xl font-semibold">{step}</h4>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-white/80 p-3"><p className="text-[10px] font-semibold uppercase tracking-wider text-signal">Manual work / friction</p><p className="mt-1 text-[12px] leading-relaxed text-ink-2">{view === "today" && index === item.frictionIndex ? item.friction : item.manualWork}</p></div>
-            <div className="rounded-xl bg-white/80 p-3"><p className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">Possible improvement</p><p className="mt-1 text-[12px] leading-relaxed text-ink-2">{view === "today" ? improvement : "This step is part of a possible redesign; the right choice depends on the audit."}</p></div>
+            <div className="rounded-xl border border-white/70 bg-white/75 p-3 backdrop-blur-sm"><p className="text-[10px] font-semibold uppercase tracking-wider text-signal">Manual work / friction</p><p className="mt-1 text-[12px] leading-relaxed text-ink-2">{view === "today" && index === item.frictionIndex ? item.friction : item.manualWork}</p></div>
+            <div className="rounded-xl border border-white/70 bg-white/75 p-3 backdrop-blur-sm"><p className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">Possible improvement</p><p className="mt-1 text-[12px] leading-relaxed text-ink-2">{view === "today" ? improvement : "This step is part of a possible redesign; the right choice depends on the audit."}</p></div>
           </div>
         </motion.article>)}
         <div className="rounded-2xl border border-line bg-paper p-4"><p className="flex items-center gap-2 text-xs font-semibold text-ink"><Workflow size={15} className="text-signal" />Tasks that might be coordinated</p><p className="mt-2 text-[13px] leading-relaxed text-ink-2">{item.automate}</p><p className="mt-4 flex items-center gap-2 text-xs font-semibold text-ink"><ShieldCheck size={15} className="text-night" />Human review stays with</p><p className="mt-2 text-[13px] leading-relaxed text-ink-2">{item.human}</p></div>
@@ -140,11 +133,11 @@ function HoursCalculator() {
   const [reduction, setReduction] = useState(40);
   const hours = useMemo(() => people * minutes * times / 60, [people, minutes, times]);
   const fields = [["People doing the task", people, setPeople, 1, 50, ""], ["Minutes per person", minutes, setMinutes, 1, 240, " min"], ["Times per week", times, setTimes, 1, 100, ""], ["Assumed reduction", reduction, setReduction, 0, 90, "%"]] as const;
-  return <div className="grid gap-8 rounded-[30px] bg-night p-6 text-white md:grid-cols-[1fr_.9fr] md:p-9">
+  return <div className="grid gap-8 rounded-[30px] border border-white/15 bg-night p-6 text-white shadow-[0_28px_70px_-48px_rgba(34,48,77,.55)] md:grid-cols-[1fr_.9fr] md:p-9">
     <div><p className="text-[11px] font-semibold uppercase tracking-[.15em] text-white/55">Illustrative estimate</p><h3 className="mt-3 font-heading text-2xl font-semibold">Put a number on the repeated work.</h3><p className="mt-2 max-w-lg text-sm leading-relaxed text-white/75">Use your own inputs. The reduction is hypothetical and is not a forecast or guaranteed saving.</p>
       <div className="mt-7 grid gap-x-6 gap-y-5 sm:grid-cols-2">{fields.map(([label, value, setter, min, max, suffix]) => <label key={label} className="grid gap-2 text-xs text-white/80"><span className="flex justify-between gap-2">{label}<strong className="text-white">{value}{suffix}</strong></span><input aria-label={label} type="range" min={min} max={max} value={value} onChange={event => setter(Number(event.target.value))} className="w-full accent-[#d66f46]" /></label>)}</div>
     </div>
-    <div className="flex flex-col justify-center rounded-2xl bg-white/[.08] p-6 ring-1 ring-white/10"><p className="text-xs text-white/65">Current time spent</p><p className="mt-1 font-heading text-5xl font-semibold tabular-nums">{hours.toFixed(1)}<span className="ml-2 text-lg font-normal">hours / week</span></p><div className="my-5 h-px bg-white/15"/><p className="text-xs text-white/65">Possible time under your assumption</p><p className="mt-1 font-heading text-3xl font-semibold tabular-nums">{(hours * (1 - reduction / 100)).toFixed(1)} hours <span className="text-sm font-normal text-white/65">hypothetical</span></p><p className="mt-4 text-[11px] leading-relaxed text-white/55">Formula: people × minutes × times each week. Actual effort and outcomes depend on process exceptions, quality checks and the implementation.</p></div>
+    <div className="flex flex-col justify-center rounded-2xl border border-white/15 bg-white/[.09] p-6 shadow-inner backdrop-blur-md"><p className="text-xs text-white/65">Current time spent</p><p className="mt-1 font-heading text-5xl font-semibold tabular-nums">{hours.toFixed(1)}<span className="ml-2 text-lg font-normal">hours / week</span></p><div className="my-5 h-px bg-white/15"/><p className="text-xs text-white/65">Possible time under your assumption</p><p className="mt-1 font-heading text-3xl font-semibold tabular-nums">{(hours * (1 - reduction / 100)).toFixed(1)} hours <span className="text-sm font-normal text-white/65">hypothetical</span></p><p className="mt-4 text-[11px] leading-relaxed text-white/55">Formula: people × minutes × times each week. Actual effort and outcomes depend on process exceptions, quality checks and the implementation.</p></div>
   </div>;
 }
 

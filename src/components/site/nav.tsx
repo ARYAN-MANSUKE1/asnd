@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
@@ -15,16 +15,10 @@ export function Nav() {
   const pathname = usePathname();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
-  const last = useRef(0);
-
   useMotionValueEvent(scrollY, "change", (y) => {
     setScrolled(y > 24);
-    const goingDown = y > last.current;
-    setHidden(goingDown && y > 520 && !open);
-    last.current = y;
   });
 
   useEffect(() => {
@@ -35,17 +29,13 @@ export function Nav() {
 
   return (
     <>
-      <motion.header
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4"
-        animate={{ y: hidden ? -96 : 0 }}
-        transition={{ duration: 0.45, ease }}
-      >
+      <motion.header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
         <div
           className={cn(
-            "mx-auto flex h-14 max-w-[1120px] items-center justify-between rounded-full pl-5 pr-2 transition-[background,box-shadow,border-color] duration-500",
+            "mx-auto flex h-14 max-w-[1120px] items-center justify-between rounded-full border pl-5 pr-2 transition-[background,box-shadow,border-color] duration-300",
             scrolled || open
-              ? "border border-line/80 bg-white/80 shadow-[0_8px_30px_rgba(17,17,19,0.06)] backdrop-blur-xl backdrop-saturate-150"
-              : "border border-transparent bg-white/0",
+              ? "border-line/80 bg-white/85 shadow-[0_8px_30px_rgba(34,48,77,0.08)] backdrop-blur-xl backdrop-saturate-150"
+              : "border-line/50 bg-white/60 shadow-[0_4px_20px_rgba(34,48,77,0.04)] backdrop-blur-md",
           )}
         >
           <Link href="/" aria-label="Asendai home" className="rounded-full">
