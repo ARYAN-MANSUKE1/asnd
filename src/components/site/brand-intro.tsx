@@ -31,7 +31,7 @@ export function BrandIntro() {
       if (loadHandler) window.removeEventListener("load", loadHandler);
       root.dataset.brandIntro = "active";
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      finishTimer = window.setTimeout(finish, reduced ? 320 : 2050);
+      finishTimer = window.setTimeout(finish, reduced ? 320 : 2200);
     };
 
     const ready = Promise.all([
@@ -63,7 +63,11 @@ export function BrandIntro() {
         <span className="brand-intro__pane brand-intro__pane--bottom" />
         <span className="brand-intro__pane brand-intro__pane--left" />
       </div>
-      <BrandSymbol className="brand-intro__mark" arrowClassName="brand-intro__arrow" />
+      <BrandSymbol
+        className="brand-intro__mark"
+        bodyClassName="brand-intro__body"
+        arrowClassName="brand-intro__arrow"
+      />
     </div>
   );
 }

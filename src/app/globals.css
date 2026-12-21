@@ -158,24 +158,36 @@
   max-height: min(58vh, 390px);
   overflow: visible;
   opacity: 0;
-  transform: scale(.88);
+  transform: translateY(3.5vh) scale(.88);
 }
 .brand-intro__arrow { transform-box: fill-box; transform-origin: center bottom; }
+.brand-intro__body { transform-box: fill-box; transform-origin: center; }
 html[data-brand-intro="pending"] .brand-intro,
 html[data-brand-intro="active"] .brand-intro { visibility: visible; }
 html[data-brand-intro="pending"] .brand-intro__mark { animation: brand-mark-entry .42s cubic-bezier(.22,1,.36,1) both; }
-html[data-brand-intro="active"] .brand-intro__mark {
-  animation: brand-mark-in .18s cubic-bezier(.22,1,.36,1) both, brand-mark-out .44s ease 1.5s forwards;
+html[data-brand-intro="active"] .brand-intro__mark { opacity: 1; transform: translateY(3.5vh) scale(1); }
+html[data-brand-intro="pending"] .brand-site { opacity: 0; }
+html[data-brand-intro="active"] .brand-site { animation: brand-site-appear 1.8s ease-out .12s both; }
+html[data-brand-intro="active"] .brand-intro__arrow { animation: brand-arrow-flight 1.72s cubic-bezier(.42,0,.2,1) .12s both; }
+html[data-brand-intro="active"] .brand-intro__body { animation: brand-body-expand 1.72s cubic-bezier(.2,.62,.25,1) .12s both; }
+html[data-brand-intro="active"] .brand-intro__pane { animation: brand-gateway-open 1.8s cubic-bezier(.65,0,.35,1) .12s both; }
+@keyframes brand-mark-entry { from { opacity: 0; transform: translateY(3.5vh) scale(.84); } to { opacity: 1; transform: translateY(3.5vh) scale(1); } }
+@keyframes brand-site-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes brand-arrow-flight {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  52% { opacity: .72; transform: translateY(-25vh) scale(.97); }
+  100% { opacity: 0; transform: translateY(-50vh) scale(.9); }
 }
-html[data-brand-intro="active"] .brand-intro__arrow { animation: brand-arrow-launch 1.3s cubic-bezier(.4,0,.2,1) .52s both; }
-html[data-brand-intro="active"] .brand-intro__pane { animation: brand-gateway-open 1.52s cubic-bezier(.65,0,.35,1) .44s both; }
-@keyframes brand-mark-entry { from { opacity: 0; transform: scale(.84); } to { opacity: 1; transform: scale(1); } }
-@keyframes brand-mark-in { from { opacity: 1; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
-@keyframes brand-mark-out { to { opacity: 0; transform: scale(.97); } }
-@keyframes brand-arrow-launch { 0% { opacity: 1; transform: translateY(0) scale(1); filter: drop-shadow(0 0 0 transparent); } 28% { filter: drop-shadow(0 0 7px rgba(214,111,70,.28)); } 100% { opacity: 0; transform: translateY(-180px) scale(.92); filter: drop-shadow(0 0 0 transparent); } }
+@keyframes brand-body-expand {
+  0% { opacity: 1; transform: scale(1); }
+  56% { opacity: .5; transform: scale(2.05); }
+  100% { opacity: 0; transform: scale(3.15); }
+}
 @keyframes brand-gateway-open { to { transform: scale(0); } }
 @media (prefers-reduced-motion: reduce) {
-  html[data-brand-intro="active"] .brand-intro__mark { animation: brand-fade-reduced .22s ease .06s both; }
+  html[data-brand-intro="pending"] .brand-site,
+  html[data-brand-intro="active"] .brand-site { animation: brand-fade-reduced .22s ease .06s both; }
+  html[data-brand-intro="active"] .brand-intro__mark { animation: brand-mark-entry .22s ease both; }
   html[data-brand-intro="active"] .brand-intro__arrow,
   html[data-brand-intro="active"] .brand-intro__pane { animation: brand-fade-reduced .22s ease .06s both; }
   @keyframes brand-fade-reduced { to { opacity: 0; } }
