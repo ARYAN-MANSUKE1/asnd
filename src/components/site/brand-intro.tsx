@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { BrandSymbol } from "@/components/site/brand-symbol";
 
 const INTRO_DURATION = 3200;
+const INTRO_HOLD = 750;
 
 function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -101,7 +102,12 @@ export function BrandIntro() {
     const tick = (now: number) => {
       if (finished) return;
       startTime ??= now;
-      const time = clamp((now - startTime) / INTRO_DURATION);
+      const elapsed = now - startTime;
+      if (elapsed < INTRO_HOLD) {
+        frameId = window.requestAnimationFrame(tick);
+        return;
+      }
+      const time = clamp((elapsed - INTRO_HOLD) / INTRO_DURATION);
       const arrowMove = accelerateAndSettle((time - 0.03) / 0.60);
       const bodyMove = accelerateAndSettle((time - 0.02) / 0.95);
       const arrowFade = smoothstep((arrowMove - 0.78) / 0.22);
