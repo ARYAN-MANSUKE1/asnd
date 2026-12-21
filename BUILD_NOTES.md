@@ -36,3 +36,12 @@ Next.js notices the original parent `website/package-lock.json` alongside this c
 
 ## Isolation
 All project writes and installed dependencies for this build are under `website/codex-build/`. The original `website/` source and `website/codex/` research documents were not modified.
+
+## Scroll-driven homepage update (21 Dec 2026)
+- Reordered the homepage to lead with a general Asendai/business-optimisation introduction, followed by a selectable operational-problem explorer, the nine-industry grid, sticky stage-by-stage workflow story, calculator, capability explorer, scroll-linked methodology and audit CTA.
+- Industry choice updates the URL and existing audit-page preselection. The selected workflow has distinct process steps for each of the nine industries, a current/possible-redesign switch, scroll-linked active stage, and stage detail for manual work, possible improvement and plausible system roles. Human-review boundaries remain visible.
+- Added industry-specific manual-work and possible-system-role descriptions to the existing data records. System labels are explicitly examples, not confirmed integrations. Scenarios remain illustrative.
+- Added restrained hero parallax, section entry transitions, sticky split-screen story and scroll-linked methodology. Motion uses the existing `motion` package and the app’s reduced-motion configuration. No new dependency was added.
+- 21st.dev references reviewed: [sticky scroll reveal collection](https://21st.dev/community/components/explore/sticky-scroll-reveal) and [interactive scrolling story](https://docs.21st.dev/%40minhxthanh/components/interactive-scrolling-story-component). Adapted the split sticky-story pattern with existing primitives instead of adding a community component or dependency.
+- Checks: targeted ESLint passed; TypeScript passed; production static export passed with `/asendai-2-preview` base path. Local HTTP checks returned 200 for Home and Request an Audit.
+- Browser tooling is unavailable in this environment, so real-browser visual, mobile, keyboard and reduced-motion inspection remains unverified. GitHub Pages redeployment is pending this commit.
