@@ -10,7 +10,15 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const display = Inter_Tight({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600", "700"], display: "swap" });
 const sitePrefix = process.env.NEXT_BASE_PATH ? `${process.env.NEXT_BASE_PATH}/` : "/";
-const introBootScript = `try{if(location.pathname.startsWith(${JSON.stringify(sitePrefix)})&&!sessionStorage.getItem("asendai-brand-intro-seen")){sessionStorage.setItem("asendai-brand-intro-seen","1");document.documentElement.dataset.brandIntro="pending";setTimeout(function(){delete document.documentElement.dataset.brandIntro},3200)}}catch(_){}`;
+const introBootScript = `try {
+  if (location.pathname.startsWith(${JSON.stringify(sitePrefix)}) && !sessionStorage.getItem("asendai-brand-intro-seen")) {
+    sessionStorage.setItem("asendai-brand-intro-seen", "1");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.dataset.brandIntro = "pending";
+      setTimeout(function () { delete document.documentElement.dataset.brandIntro; }, 3200);
+    }
+  }
+} catch (_) {}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

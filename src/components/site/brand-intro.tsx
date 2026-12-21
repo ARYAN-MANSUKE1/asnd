@@ -3,22 +3,51 @@
 import { useEffect } from "react";
 import { BrandSymbol } from "@/components/site/brand-symbol";
 
-/** A session-only brand opening. The homepage is already rendered beneath the veil. */
+const INTRO_DURATION = 2200;
+
+function clamp(value: number) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function smoothstep(value: number) {
+  const progress = clamp(value);
+  return progress * progress * (3 - 2 * progress);
+}
+
+function accelerateAndSettle(value: number) {
+  const progress = clamp(value);
+  return progress < 0.5
+    ? 4 * progress * progress * progress
+    : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+}
+
+/** A single measured timeline drives the logo, parchment shutters and page reveal. */
 export function BrandIntro() {
   useEffect(() => {
     const root = document.documentElement;
-    if (root.dataset.brandIntro !== "pending") return;
+    if (root.dataset.brandIntro !== "pending" && root.dataset.brandIntro !== "active") return;
 
+    let frameId = 0;
+    let startTime: number | undefined;
     let finished = false;
-    let finishTimer = 0;
-    let safetyTimer = 0;
-    let loadHandler: (() => void) | undefined;
+    let intro: HTMLElement | null = null;
+    let site: HTMLElement | null = null;
+
     const finish = () => {
       if (finished) return;
       finished = true;
-      window.clearTimeout(finishTimer);
-      window.clearTimeout(safetyTimer);
-      if (loadHandler) window.removeEventListener("load", loadHandler);
+      window.cancelAnimationFrame(frameId);
+      for (const property of [
+        "--intro-arrow-y",
+        "--intro-arrow-opacity",
+        "--intro-body-scale",
+        "--intro-body-opacity",
+        "--intro-curtain-scale",
+        "--intro-curtain-opacity",
+      ]) {
+        intro?.style.removeProperty(property);
+      }
+      site?.style.removeProperty("--intro-site-opacity");
       try {
         window.sessionStorage.setItem("asendai-brand-intro-seen", "1");
       } catch {
@@ -26,33 +55,76 @@ export function BrandIntro() {
       }
       delete root.dataset.brandIntro;
     };
-    const start = () => {
-      if (finished || root.dataset.brandIntro !== "pending") return;
-      if (loadHandler) window.removeEventListener("load", loadHandler);
-      root.dataset.brandIntro = "active";
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      finishTimer = window.setTimeout(finish, reduced ? 320 : 2200);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
+    intro = document.querySelector<HTMLElement>(".brand-intro");
+    site = document.querySelector<HTMLElement>(".brand-site");
+    const mark = intro?.querySelector<SVGSVGElement>(".brand-intro__mark");
+    const arrow = intro?.querySelector<SVGGraphicsElement>(".brand-intro__arrow");
+    const body = intro?.querySelector<SVGGElement>(".brand-intro__body");
+    if (!intro || !site || !mark || !arrow || !body) {
+      finish();
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
+    // Reset the shared values before measuring, including when React Strict Mode restarts the effect.
+    intro.style.setProperty("--intro-arrow-y", "0px");
+    intro.style.setProperty("--intro-arrow-opacity", "1");
+    intro.style.setProperty("--intro-body-scale", "1");
+    intro.style.setProperty("--intro-body-opacity", "1");
+    intro.style.setProperty("--intro-curtain-scale", "1");
+    intro.style.setProperty("--intro-curtain-opacity", "1");
+    site.style.setProperty("--intro-site-opacity", "0");
+
+    const markRect = mark.getBoundingClientRect();
+    const arrowRect = arrow.getBoundingClientRect();
+    const bodyRect = body.getBoundingClientRect();
+    const arrowHeight = arrowRect.height || (markRect.height * 168) / 455;
+    const arrowBottom = arrowRect.height
+      ? arrowRect.bottom
+      : markRect.top + (markRect.height * 168) / 455;
+    const svgUnitsPerPixel = markRect.height / 455 || markRect.width / 530 || 1;
+    const arrowTravel = (arrowBottom + arrowHeight + 16) / svgUnitsPerPixel;
+    const bodyWidth = bodyRect.width || markRect.width;
+    const bodyHeight = bodyRect.height || (markRect.height * 290) / 455;
+    const fillScale = Math.max(
+      1,
+      (Math.max(window.innerWidth / bodyWidth, window.innerHeight / bodyHeight) || 1) * 1.12,
+    );
+
+    root.dataset.brandIntro = "active";
+
+    const tick = (now: number) => {
+      if (finished) return;
+      startTime ??= now;
+      const time = clamp((now - startTime) / INTRO_DURATION);
+      const move = accelerateAndSettle(clamp((time - 0.04) / 0.96));
+      const arrowFade = smoothstep((move - 0.78) / 0.22);
+      const logoFade = smoothstep((time - 0.06) / 0.94);
+      const reveal = smoothstep((time - 0.03) / 0.97);
+      const curtain = accelerateAndSettle((time - 0.02) / 0.98);
+
+      intro.style.setProperty("--intro-arrow-y", `${-arrowTravel * move}px`);
+      intro.style.setProperty("--intro-arrow-opacity", `${1 - arrowFade}`);
+      intro.style.setProperty("--intro-body-scale", `${1 + (fillScale - 1) * move}`);
+      intro.style.setProperty("--intro-body-opacity", `${1 - logoFade}`);
+      intro.style.setProperty("--intro-curtain-scale", `${1 - curtain}`);
+      intro.style.setProperty("--intro-curtain-opacity", `${1 - curtain}`);
+      site.style.setProperty("--intro-site-opacity", `${reveal}`);
+
+      if (time >= 1) {
+        finish();
+        return;
+      }
+      frameId = window.requestAnimationFrame(tick);
     };
 
-    const ready = Promise.all([
-      document.readyState === "complete"
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-            loadHandler = () => resolve();
-            window.addEventListener("load", loadHandler, { once: true });
-          }),
-      document.fonts?.ready ?? Promise.resolve(),
-    ]);
-    const readinessLimit = new Promise<void>((resolve) => window.setTimeout(resolve, 250));
-    void Promise.race([ready, readinessLimit]).then(start);
-    safetyTimer = window.setTimeout(finish, 2800);
-
-    return () => {
-      window.clearTimeout(finishTimer);
-      window.clearTimeout(safetyTimer);
-      if (loadHandler) window.removeEventListener("load", loadHandler);
-      finished = true;
-    };
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
   }, []);
 
   return (
