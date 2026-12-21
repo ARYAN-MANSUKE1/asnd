@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Inter_Tight } from "next/font/google";
+import { Anton, Inter, Inter_Tight } from "next/font/google";
 import { Nav } from "@/components/site/nav";
 import { Footer } from "@/components/site/footer";
 import { BrandIntro } from "@/components/site/brand-intro";
@@ -9,6 +9,7 @@ import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const display = Inter_Tight({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600", "700"], display: "swap" });
+const brandDisplay = Anton({ variable: "--font-brand-display", subsets: ["latin"], weight: "400", display: "swap" });
 const sitePrefix = process.env.NEXT_BASE_PATH ? `${process.env.NEXT_BASE_PATH}/` : "/";
 const introBootScript = `try {
   if (location.pathname.startsWith(${JSON.stringify(sitePrefix)}) && !sessionStorage.getItem("asendai-brand-intro-seen")) {
@@ -33,7 +34,7 @@ export const viewport: Viewport = { themeColor: "#f6ead9", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${inter.variable} ${display.variable} antialiased`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${inter.variable} ${display.variable} ${brandDisplay.variable} antialiased`}>
       <head><script dangerouslySetInnerHTML={{ __html: introBootScript }} /></head>
       <body className="min-h-dvh">
         <Providers>

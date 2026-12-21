@@ -111,7 +111,7 @@ export function BrandIntro() {
       const arrowMove = accelerateAndSettle((time - 0.03) / 0.60);
       const bodyMove = accelerateAndSettle((time - 0.02) / 0.95);
       const arrowFade = smoothstep((arrowMove - 0.78) / 0.22);
-      const logoFade = smoothstep((time - 0.08) / 0.92);
+      const logoFade = smoothstep((time - 0.08) / 0.80);
       const reveal = smoothstep((time - 0.03) / 0.97);
       const curtain = accelerateAndSettle((time - 0.02) / 0.98);
 
@@ -142,11 +142,14 @@ export function BrandIntro() {
         <span className="brand-intro__pane brand-intro__pane--bottom" />
         <span className="brand-intro__pane brand-intro__pane--left" />
       </div>
-      <BrandSymbol
-        className="brand-intro__mark"
-        bodyClassName="brand-intro__body"
-        arrowClassName="brand-intro__arrow"
-      />
+      <div className="brand-intro__identity">
+        <BrandSymbol
+          className="brand-intro__mark"
+          bodyClassName="brand-intro__body"
+          arrowClassName="brand-intro__arrow"
+        />
+        <span className="brand-intro__wordmark">ACND</span>
+      </div>
     </div>
   );
 }

@@ -158,13 +158,28 @@
 .brand-intro__pane--right { inset: 0 0 0 auto; width: 50%; border-radius: 30px 0 0 30px; transform-origin: right center; }
 .brand-intro__pane--bottom { inset: auto 0 0; height: 50%; border-radius: 30px 30px 0 0; transform-origin: center bottom; }
 .brand-intro__pane--left { inset: 0 auto 0 0; width: 50%; border-radius: 0 30px 30px 0; transform-origin: left center; }
+.brand-intro__identity { position: relative; z-index: 1; display: grid; place-items: center; transform: translateY(6vh); }
 .brand-intro__mark {
-  position: relative;
-  z-index: 1;
+  display: block;
   width: clamp(100px, 13vw, 180px);
   max-height: min(58vh, 390px);
   overflow: visible;
-  transform: translateY(6vh);
+}
+.brand-intro__wordmark {
+  position: absolute;
+  top: calc(100% + .15rem);
+  left: 50%;
+  color: var(--ink);
+  font-family: var(--font-brand-display), Impact, sans-serif;
+  font-size: clamp(2.2rem, 3.8vw, 3rem);
+  font-weight: 400;
+  line-height: .92;
+  letter-spacing: .09em;
+  white-space: nowrap;
+  opacity: var(--intro-body-opacity, 1);
+  transform: translateX(-50%) scale(var(--intro-body-scale, 1));
+  transform-origin: center top;
+  will-change: transform, opacity;
 }
 .brand-intro__arrow {
   transform-box: fill-box;
