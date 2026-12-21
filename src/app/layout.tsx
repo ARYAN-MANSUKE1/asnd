@@ -15,7 +15,7 @@ const introBootScript = `try {
     sessionStorage.setItem("asendai-brand-intro-seen", "1");
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.dataset.brandIntro = "pending";
-      setTimeout(function () { delete document.documentElement.dataset.brandIntro; }, 3200);
+      setTimeout(function () { delete document.documentElement.dataset.brandIntro; }, 5200);
     }
   }
 } catch (_) {}`;

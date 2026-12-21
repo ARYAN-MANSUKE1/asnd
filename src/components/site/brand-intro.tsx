@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { BrandSymbol } from "@/components/site/brand-symbol";
 
-const INTRO_DURATION = 2200;
+const INTRO_DURATION = 3200;
 
 function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -102,15 +102,16 @@ export function BrandIntro() {
       if (finished) return;
       startTime ??= now;
       const time = clamp((now - startTime) / INTRO_DURATION);
-      const move = accelerateAndSettle(clamp((time - 0.04) / 0.96));
-      const arrowFade = smoothstep((move - 0.78) / 0.22);
-      const logoFade = smoothstep((time - 0.06) / 0.94);
+      const arrowMove = accelerateAndSettle((time - 0.03) / 0.60);
+      const bodyMove = accelerateAndSettle((time - 0.02) / 0.95);
+      const arrowFade = smoothstep((arrowMove - 0.78) / 0.22);
+      const logoFade = smoothstep((time - 0.08) / 0.92);
       const reveal = smoothstep((time - 0.03) / 0.97);
       const curtain = accelerateAndSettle((time - 0.02) / 0.98);
 
-      intro.style.setProperty("--intro-arrow-y", `${-arrowTravel * move}px`);
+      intro.style.setProperty("--intro-arrow-y", `${-arrowTravel * arrowMove}px`);
       intro.style.setProperty("--intro-arrow-opacity", `${1 - arrowFade}`);
-      intro.style.setProperty("--intro-body-scale", `${1 + (fillScale - 1) * move}`);
+      intro.style.setProperty("--intro-body-scale", `${1 + (fillScale - 1) * bodyMove}`);
       intro.style.setProperty("--intro-body-opacity", `${1 - logoFade}`);
       intro.style.setProperty("--intro-curtain-scale", `${1 - curtain}`);
       intro.style.setProperty("--intro-curtain-opacity", `${1 - curtain}`);
