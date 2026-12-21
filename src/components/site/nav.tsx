@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
@@ -17,12 +17,23 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
+  const scrolledRef = useRef(false);
   useMotionValueEvent(scrollY, "change", (y) => {
-    setScrolled(y > 24);
+    const next = y > 24;
+    if (next !== scrolledRef.current) {
+      scrolledRef.current = next;
+      setScrolled(next);
+    }
   });
 
   useEffect(() => {
-    document.documentElement.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = previousOverflow;
+    };
   }, [open]);
 
   const active = (href: string) => pathname === href || pathname.startsWith(href);
@@ -92,18 +103,18 @@ export function Nav() {
         {open && (
           <motion.div
             className="fixed inset-0 z-40 bg-white px-6 pt-28 md:hidden"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.6, ease }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.38, ease }}
           >
             <nav className="flex flex-col" aria-label="Mobile">
               {[{ href: "/", label: "Home" }, ...nav, { href: "/request-audit/", label: "Request an audit" }].map((l, i) => (
                 <motion.div
                   key={l.href}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease, delay: 0.12 + i * 0.05 }}
+                  transition={{ duration: 0.32, ease, delay: 0.04 + i * 0.035 }}
                 >
                   <Link
                     href={l.href}
