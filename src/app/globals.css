@@ -165,10 +165,10 @@ html[data-brand-intro="pending"] .brand-intro,
 html[data-brand-intro="active"] .brand-intro { visibility: visible; }
 html[data-brand-intro="pending"] .brand-intro__mark { animation: brand-mark-entry .42s cubic-bezier(.22,1,.36,1) both; }
 html[data-brand-intro="active"] .brand-intro__mark {
-  animation: brand-mark-in .18s cubic-bezier(.22,1,.36,1) both, brand-mark-out .42s ease .96s forwards;
+  animation: brand-mark-in .18s cubic-bezier(.22,1,.36,1) both, brand-mark-out .44s ease 1.5s forwards;
 }
-html[data-brand-intro="active"] .brand-intro__arrow { animation: brand-arrow-launch .9s cubic-bezier(.4,0,.2,1) .52s both; }
-html[data-brand-intro="active"] .brand-intro__pane { animation: brand-gateway-open 1.34s cubic-bezier(.65,0,.35,1) .44s both; }
+html[data-brand-intro="active"] .brand-intro__arrow { animation: brand-arrow-launch 1.3s cubic-bezier(.4,0,.2,1) .52s both; }
+html[data-brand-intro="active"] .brand-intro__pane { animation: brand-gateway-open 1.52s cubic-bezier(.65,0,.35,1) .44s both; }
 @keyframes brand-mark-entry { from { opacity: 0; transform: scale(.84); } to { opacity: 1; transform: scale(1); } }
 @keyframes brand-mark-in { from { opacity: 1; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
 @keyframes brand-mark-out { to { opacity: 0; transform: scale(.97); } }

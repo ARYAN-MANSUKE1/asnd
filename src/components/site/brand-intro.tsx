@@ -31,7 +31,7 @@ export function BrandIntro() {
       if (loadHandler) window.removeEventListener("load", loadHandler);
       root.dataset.brandIntro = "active";
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      finishTimer = window.setTimeout(finish, reduced ? 320 : 1850);
+      finishTimer = window.setTimeout(finish, reduced ? 320 : 2050);
     };
 
     const ready = Promise.all([
