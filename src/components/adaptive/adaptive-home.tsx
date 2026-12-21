@@ -186,19 +186,19 @@ export function AdaptiveHome() {
   }
 
   return <>
-    <section className="relative isolate overflow-hidden pb-16 pt-32 md:pb-24 md:pt-40">
+    <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-10 pt-24 md:pb-12 md:pt-24">
       <div aria-hidden className="grain absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent_82%)]" />
-      <div className="wrap grid items-center gap-12 lg:grid-cols-[1.06fr_.94fr] lg:gap-16">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65, ease: easing }}>
+      <div className="wrap grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.04fr_.96fr] lg:gap-14">
+        <motion.div className="min-w-0" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65, ease: easing }}>
           <p className="eyebrow eyebrow-dot">Business process optimisation</p>
-          <h1 className="display mt-5 max-w-3xl text-[clamp(2.8rem,6vw,5.5rem)]">Make the work behind your business work better.</h1>
+          <h1 className="display mt-5 max-w-3xl text-[clamp(2.8rem,4.8vw,4.4rem)]">Make the work behind your business work better.</h1>
           <p className="lede mt-6 max-w-xl">Asendai finds operational inefficiencies, improves the way work moves and connects disconnected systems. We understand the process before choosing technology.</p>
           <div className="mt-8 flex flex-wrap gap-3"><ButtonLink href={bookingHref(selected === "general" ? "" : selected)}>Request an audit</ButtonLink><a href="#problems" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-medium text-ink hover:border-ink">Explore the process <ArrowDown size={15} /></a></div>
           <p className="mt-5 max-w-md text-xs leading-relaxed text-ink-3">First clarify the work. Then decide what to simplify, connect or support with AI.</p>
         </motion.div>
-        <div className="relative min-h-[360px] sm:min-h-[430px]">
+        <div className="relative min-w-0 min-h-[360px] sm:min-h-[410px] lg:min-h-[470px] lg:-translate-y-12">
           <motion.div style={{ y: heroOffset }} aria-hidden className="absolute right-0 top-2 size-64 rounded-full border border-night/10 sm:right-8 sm:size-80" />
-          <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .7, delay: .12, ease: easing }} className="absolute inset-x-0 top-10 mx-auto max-w-lg rounded-[30px] border border-line bg-white p-5 shadow-[0_36px_90px_-60px_rgba(34,48,77,.55)] sm:top-12 sm:p-7">
+          <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .7, delay: .12, ease: easing }} className="absolute inset-x-0 top-0 mx-auto max-w-xl rounded-[30px] border border-white/80 bg-white/90 p-5 shadow-[0_36px_90px_-55px_rgba(34,48,77,.42)] backdrop-blur-xl sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-ink-3">Work, made visible</p><p className="mt-1 font-heading text-lg font-semibold">One process · several handoffs</p></div><a href="#workflow" className="inline-flex min-h-10 items-center rounded-xl bg-night px-4 py-2 text-left text-white shadow-lg transition-colors hover:bg-night-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-night"><span><span className="block text-[9px] uppercase tracking-wider text-white/60">Start with</span><span className="mt-0.5 block text-xs font-semibold">A real workflow</span></span></a></div>
             <div className="relative mt-7 space-y-3 before:absolute before:bottom-7 before:left-[15px] before:top-5 before:w-px before:bg-line">{[{ name: "Request", tag: "Intake" }, { name: "Information", tag: "Scattered" }, { name: "Handoff", tag: "Unclear owner" }, { name: "Review", tag: "Manual follow-up" }].map((row, index) => <motion.div key={row.name} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .25 + index * .09 }} className="relative flex items-center gap-3 rounded-xl border border-line bg-paper px-3 py-3"><span className={`z-10 grid size-7 place-items-center rounded-full ${index === 1 ? "bg-signal text-white" : "bg-white text-ink-2"}`}>{index + 1}</span><span className="text-sm font-semibold">{row.name}</span><span className="ml-auto text-[10px] text-ink-3">{row.tag}</span></motion.div>)}</div>
             <p className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-ink-2">The inefficiency is rarely one dramatic failure. It accumulates between steps.</p>

@@ -1,14 +1,8 @@
 import { cn } from "@/lib/utils";
+import { BrandSymbol } from "@/components/site/brand-symbol";
 
-/** Three rising steps (the name comes from "ascend"); the last step carries the accent. */
 export function Mark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("size-6", className)}>
-      <rect x="2" y="14" width="5.5" height="8" rx="1.6" fill="currentColor" />
-      <rect x="9.25" y="9" width="5.5" height="13" rx="1.6" fill="currentColor" />
-      <rect x="16.5" y="3" width="5.5" height="19" rx="1.6" fill="var(--signal)" />
-    </svg>
-  );
+  return <BrandSymbol className={cn("size-6", className)} />;
 }
 
 export function Logo({ className }: { className?: string }) {
