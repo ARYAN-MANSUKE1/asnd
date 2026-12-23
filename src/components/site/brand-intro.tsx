@@ -148,7 +148,7 @@ export function BrandIntro() {
           bodyClassName="brand-intro__body"
           arrowClassName="brand-intro__arrow"
         />
-        <span className="brand-intro__wordmark">ACND</span>
+        <span className="brand-intro__wordmark">ASND</span>
       </div>
     </div>
   );

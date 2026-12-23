@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { AdaptiveHome } from "@/components/adaptive/adaptive-home";
-export const metadata:Metadata={title:{absolute:"Asendai | Process improvement for growing teams"},description:"Map how work moves through your business, find where it gets stuck and decide what to improve first."};
+export const metadata:Metadata={title:{absolute:"ASND | Business optimisation and AI implementation"},description:"ASND audits how work actually moves through your business, identifies the improvements worth making, and builds the right solution around your existing team and systems."};
 export default function Home(){return <AdaptiveHome/>}

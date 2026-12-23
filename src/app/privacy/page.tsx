@@ -3,7 +3,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "How Asendai handles the details you share with us.",
+  description: "How ASND handles the details you share with us.",
 };
 
 const SECTIONS: [string, string[]][] = [

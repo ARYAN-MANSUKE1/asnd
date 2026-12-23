@@ -1,6 +1,6 @@
 "use client"
 
-// Based on Magic UI's Text Reveal (MIT), restyled for Asendai: words brighten one by one as you scroll, and dim again
+// Based on Magic UI's Text Reveal (MIT), restyled for ASND: words brighten one by one as you scroll, and dim again
 // when you scroll back up.
 import {
   useRef,

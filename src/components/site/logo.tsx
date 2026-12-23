@@ -9,7 +9,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-heading text-[1.15rem] font-semibold tracking-[-0.03em]", className)}>
       <Mark className="size-[22px]" />
-      Asendai
+      ASND
     </span>
   );
 }

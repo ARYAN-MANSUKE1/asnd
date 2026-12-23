@@ -49,7 +49,7 @@ export function Nav() {
               : "border-line/50 bg-white/60 shadow-[0_4px_20px_rgba(34,48,77,0.04)] backdrop-blur-md",
           )}
         >
-          <Link href="/" aria-label="Asendai home" className="rounded-full">
+          <Link href="/" aria-label="ASND home" className="rounded-full">
             <Logo />
           </Link>
 
@@ -121,7 +121,7 @@ export function Nav() {
                     onClick={() => setOpen(false)}
                     className={cn(
                       "flex items-center justify-between border-b border-line py-4 font-heading text-[2rem] font-semibold tracking-[-0.03em]",
-                      l.href === "/request-audit/" && "text-signal",
+                      l.href === "/request-audit/" && "text-signal-ink",
                     )}
                   >
                     {l.label}

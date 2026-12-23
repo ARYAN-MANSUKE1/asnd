@@ -23,11 +23,11 @@ const introBootScript = `try {
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Asendai | Process audits for small teams", template: "%s | Asendai" },
+  title: { default: "ASND | Process audits for small teams", template: "%s | ASND" },
   description: site.description,
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/asendai-mark.svg` },
-  openGraph: { title: "Asendai", description: site.description, url: site.url, siteName: "Asendai", locale: "en_IN", type: "website" },
-  twitter: { card: "summary_large_image", title: "Asendai", description: site.description },
+  openGraph: { title: "ASND", description: site.description, url: site.url, siteName: "ASND", locale: "en_IN", type: "website" },
+  twitter: { card: "summary_large_image", title: "ASND", description: site.description },
 };
 
 export const viewport: Viewport = { themeColor: "#f6ead9", width: "device-width", initialScale: 1 };

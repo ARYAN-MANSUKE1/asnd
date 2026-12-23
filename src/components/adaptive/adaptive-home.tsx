@@ -1,228 +1,459 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
-import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-  ChevronRight,
-  ShieldCheck,
-  Workflow,
-} from "lucide-react";
-import { industries, byId, type Experience } from "@/lib/industry-experiences";
+// Home page, rebuilt from "ASND Website Redesign Research and Recommendation" (Dec 2026):
+// hero -> evidence -> what we look for -> method -> one illustrative example -> calculator -> what you receive
+// -> why ASND -> FAQ -> final CTA. Motion is used only where it explains something (active step, view switch, results).
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowDown, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { ButtonLink } from "@/components/site/button-link";
-import { Faq, commonFaq } from "@/components/site/sections";
+import { Faq } from "@/components/site/sections";
+import { cn } from "@/lib/utils";
 
 const easing = [0.22, 1, 0.36, 1] as const;
-const bookingHref = (id: string) => id ? `/request-audit/?industry=${encodeURIComponent(id)}` : "/request-audit/";
+const REQUEST = "/request-audit/";
 
-const problems = [
-  { id: "repeat", label: "Repetitive manual work", typical: "The same details are copied, checked and chased in more than one place.", friction: "Every repeat creates another chance for delay, inconsistency or rework.", improve: "Capture once, make ownership visible and use a repeatable checklist for routine steps." },
-  { id: "systems", label: "Disconnected software", typical: "People bridge tools by retyping values or sending status updates by hand.", friction: "The team loses time reconciling versions and asking which record is current.", improve: "Map the source of truth and connect only the handoffs that need to move." },
-  { id: "scattered", label: "Scattered information", typical: "Context is split across messages, files and individual memory.", friction: "A handoff starts with searching for the latest instruction or attachment.", improve: "Give the process one clear record, owner and place for exceptions." },
-  { id: "response", label: "Slow customer responses", typical: "A request waits until someone notices it and works out who should reply.", friction: "Good service depends on availability and memory instead of a visible queue.", improve: "Acknowledge, route and remind on routine requests while people handle nuanced cases." },
-  { id: "reporting", label: "Manual reporting", typical: "Numbers are assembled from several sources before the actual analysis begins.", friction: "Preparation consumes time and definitions can vary between reports.", improve: "Agree definitions, reduce repeated collection and leave review and interpretation with the team." },
-  { id: "delays", label: "Operational delays", typical: "Work sits between steps while an input, approval or next owner is unclear.", friction: "A blocked task can look active even when nobody can move it forward.", improve: "Show blocked states, due dates, dependencies and the person responsible for the next decision." },
-];
-
-function ProblemExplorer() {
-  const [active, setActive] = useState(0);
-  const problem = problems[active];
+function Head({ eyebrow, title, lede, className }: { eyebrow: string; title: string; lede?: string; className?: string }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[.82fr_1.18fr] lg:gap-12">
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1" role="group" aria-label="Explore business bottlenecks">
-        {problems.map((item, index) => (
-          <button key={item.id} type="button" aria-pressed={active === index} onClick={() => setActive(index)}
-            className={`group flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${active === index ? "border-ink bg-ink text-white" : "border-line bg-white text-ink-2 hover:border-ink/40 hover:text-ink"}`}>
-            <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[11px] ${active === index ? "bg-signal text-white" : "bg-paper-2 text-ink-2"}`}>{String(index + 1).padStart(2, "0")}</span>
-            <span>{item.label}</span><ChevronRight className={`ml-auto size-4 transition-transform ${active === index ? "translate-x-0.5 text-white/70" : "text-ink-3"}`} />
-          </button>
-        ))}
-      </div>
-      <AnimatePresence mode="wait">
-        <motion.div key={problem.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25, ease: easing }}
-          className="relative overflow-hidden rounded-[30px] border border-white/70 bg-white p-6 shadow-[0_24px_64px_-48px_rgba(34,48,77,.28)] sm:p-8 lg:p-10">
-          <div aria-hidden className="absolute -right-16 -top-16 size-52 rounded-full border border-night/10" />
-          <p className="eyebrow eyebrow-dot">A common operational pattern</p>
-          <h3 className="mt-3 max-w-2xl font-heading text-2xl font-semibold">{problem.label}</h3>
-          <div className="relative mt-7 grid gap-3 md:grid-cols-3">
-            <div className="rounded-2xl bg-white p-5"><p className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">What happens</p><p className="mt-2 text-sm leading-relaxed text-ink-2">{problem.typical}</p></div>
-            <div className="rounded-2xl bg-white p-5"><p className="text-[11px] font-semibold uppercase tracking-wider text-signal">Why it slows down</p><p className="mt-2 text-sm leading-relaxed text-ink-2">{problem.friction}</p></div>
-            <div className="rounded-2xl bg-night p-5 text-white"><p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">A better process</p><p className="mt-2 text-sm leading-relaxed text-white/85">{problem.improve}</p></div>
-          </div>
-        </motion.div>
-      </AnimatePresence>
+    <div className={cn("mb-10 max-w-3xl", className)}>
+      <p className="eyebrow eyebrow-dot">{eyebrow}</p>
+      <h2 className="h2 mt-3">{title}</h2>
+      {lede && <p className="lede mt-4">{lede}</p>}
     </div>
   );
 }
 
-function IndustryGrid({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
+/* ---------- Hero ---------- */
+const today = ["Request arrives", "Information is scattered", "Ownership is unclear", "Follow-up depends on memory"];
+const investigate = ["Where time is spent", "Where work waits", "Where information breaks", "What should change first"];
+
+function Hero() {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Choose an industry">
-      {industries.map((industry, index) => (
-        <button key={industry.id} type="button" aria-pressed={selected === industry.id} onClick={() => onSelect(industry.id)}
-          className={`group relative min-h-36 overflow-hidden rounded-[22px] border p-5 text-left transition-[background,border-color,transform] duration-300 hover:-translate-y-0.5 ${selected === industry.id ? "border-ink bg-night text-white" : "border-line bg-white text-ink hover:border-ink/40"}`}>
-          <span className={`text-[11px] font-semibold uppercase tracking-[.14em] ${selected === industry.id ? "text-white/55" : "text-ink-3"}`}>Industry {String(index + 1).padStart(2, "0")}</span>
-          <span className="mt-3 block font-heading text-xl font-semibold tracking-tight">{industry.label}</span>
-          <span className={`mt-2 block max-w-sm text-[13px] leading-relaxed ${selected === industry.id ? "text-white/75" : "text-ink-2"}`}>{industry.workflow}</span>
-          <span className={`absolute bottom-4 right-4 grid size-8 place-items-center rounded-full transition-colors ${selected === industry.id ? "bg-signal text-white" : "bg-paper text-ink-2 group-hover:bg-paper-2"}`} aria-hidden>{selected === industry.id ? <Check size={15} /> : <ArrowRight size={15} />}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function WorkflowStory({ item }: { item: Experience }) {
-  const [view, setView] = useState<"today" | "redesigned">("today");
-  const [activeStage, setActiveStage] = useState(0);
-  const steps = view === "today" ? item.today : item.redesigned;
-  const stageIndex = Math.min(activeStage, steps.length - 1);
-  const improvement = item.redesigned[Math.min(stageIndex, item.redesigned.length - 1)];
-  return (
-    <div className="grid items-start gap-8 lg:grid-cols-[.95fr_1.05fr] lg:gap-12">
-      <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="overflow-hidden rounded-[30px] border border-white/80 bg-white shadow-[0_30px_80px_-55px_rgba(34,48,77,.45)]">
-          <div className="border-b border-line/80 bg-paper px-5 py-4 sm:px-6">
-            <div className="flex items-center justify-between gap-3"><p className="text-[11px] font-semibold uppercase tracking-[.13em] text-ink-3">Illustrative workflow</p><span className="rounded-full bg-signal-soft px-2.5 py-1 text-[10px] font-semibold text-ink">No live systems</span></div>
-            <h3 className="mt-2 font-heading text-xl font-semibold">{item.workflow}</h3>
-            <div className="mt-4 flex rounded-full bg-white p-1 ring-1 ring-line" role="group" aria-label="Compare workflow"><button onClick={() => { setView("today"); setActiveStage(0); }} aria-pressed={view === "today"} className={`min-h-9 flex-1 rounded-full px-3 text-xs font-semibold transition-colors ${view === "today" ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}>Current process</button><button onClick={() => { setView("redesigned"); setActiveStage(0); }} aria-pressed={view === "redesigned"} className={`min-h-9 flex-1 rounded-full px-3 text-xs font-semibold transition-colors ${view === "redesigned" ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}>Possible redesign</button></div>
-          </div>
-          <div className="p-5 sm:p-6">
-            <div className="relative space-y-2 before:absolute before:bottom-6 before:left-[14px] before:top-5 before:w-px before:bg-line">
-              <motion.span aria-hidden className="absolute left-[14px] top-5 z-[1] h-[calc(100%-2.75rem)] w-px origin-top bg-signal/70" animate={{ scaleY: stageIndex / Math.max(1, steps.length - 1) }} transition={{ duration: .32, ease: easing }} />
-              {steps.map((step, index) => <button key={`${view}-${index}-${step}`} onClick={() => setActiveStage(index)} onFocus={() => setActiveStage(index)} aria-current={stageIndex === index ? "step" : undefined} className={`relative flex min-h-10 w-full items-center gap-3 rounded-xl px-2 text-left text-[13px] transition-[background,color] duration-300 ${stageIndex === index ? "bg-paper font-semibold text-ink" : "text-ink-2 hover:bg-paper/60"}`}><motion.span animate={{ scale: stageIndex === index ? 1.06 : 1 }} transition={{ type: "spring", stiffness: 420, damping: 34 }} className={`z-10 grid size-6 shrink-0 place-items-center rounded-full border transition-[background,border-color,color] duration-300 ${stageIndex === index ? "border-signal bg-signal text-white shadow-[0_0_0_4px_rgba(214,111,70,.12)]" : view === "redesigned" && index < stageIndex ? "border-night bg-night text-white" : "border-line bg-white text-ink-3"}`}>{view === "redesigned" && index < stageIndex ? <Check size={12} /> : index + 1}</motion.span>{step}</button>)}
-            </div>
-            <AnimatePresence mode="wait"><motion.div key={`${item.id}-${view}-${stageIndex}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .24, ease: easing }} className="mt-5 min-h-[230px] rounded-2xl border border-white/10 bg-night p-4 text-white shadow-[0_14px_32px_-22px_rgba(34,48,77,.7)] sm:p-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[.15em] text-white/55">Stage {String(stageIndex + 1).padStart(2, "0")} · {view === "today" ? "current" : "redesigned"}</p>
-              <h4 className="mt-2 font-heading text-lg font-semibold">{steps[stageIndex]}</h4>
-              <p className="mt-2 text-[13px] leading-relaxed text-white/80">{view === "today" ? item.manualWork : `A possible next step: ${improvement}.`}</p>
-              <div className="mt-4 border-t border-white/15 pt-3"><p className="text-[10px] font-semibold uppercase tracking-wider text-white/55">Possible system roles</p><p className="mt-1 text-[12px] leading-relaxed text-white/75">{item.systems}</p></div>
-            </motion.div></AnimatePresence>
-          </div>
-        </div>
-        <p className="mt-3 text-xs leading-relaxed text-ink-3">Typical process illustration. Tools and steps depend on the business; no integration or result is promised.</p>
-      </aside>
-
-      <div className="space-y-3" aria-label="Workflow stages">
-        {steps.map((step, index) => <motion.article key={`${view}-${step}-${index}`} onViewportEnter={() => setActiveStage(index)} viewport={{ amount: .55, once: false }} className={`min-h-48 rounded-[24px] border p-5 transition-[background,border-color] duration-300 sm:min-h-[32vh] sm:p-7 ${stageIndex === index ? "border-signal/50 bg-signal-soft/40 shadow-[0_16px_40px_-34px_rgba(214,111,70,.55)]" : "border-line bg-white"}`}>
-          <div className="flex items-start justify-between gap-4"><span className="text-[11px] font-semibold uppercase tracking-[.14em] text-ink-3">Step {String(index + 1).padStart(2, "0")}</span>{stageIndex === index && <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-signal">In focus</span>}</div>
-          <h4 className="mt-4 font-heading text-xl font-semibold">{step}</h4>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-line bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-wider text-signal">Manual work / friction</p><p className="mt-1 text-[12px] leading-relaxed text-ink-2">{view === "today" && index === item.frictionIndex ? item.friction : item.manualWork}</p></div>
-            <div className="rounded-xl border border-line bg-white p-3"><p className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">Possible improvement</p><p className="mt-1 text-[12px] leading-relaxed text-ink-2">{view === "today" ? improvement : "This step is part of a possible redesign; the right choice depends on the audit."}</p></div>
-          </div>
-        </motion.article>)}
-        <div className="rounded-2xl border border-line bg-paper p-4"><p className="flex items-center gap-2 text-xs font-semibold text-ink"><Workflow size={15} className="text-signal" />Tasks that might be coordinated</p><p className="mt-2 text-[13px] leading-relaxed text-ink-2">{item.automate}</p><p className="mt-4 flex items-center gap-2 text-xs font-semibold text-ink"><ShieldCheck size={15} className="text-night" />Human review stays with</p><p className="mt-2 text-[13px] leading-relaxed text-ink-2">{item.human}</p></div>
-      </div>
-    </div>
-  );
-}
-
-function HoursCalculator() {
-  const [people, setPeople] = useState(3);
-  const [minutes, setMinutes] = useState(15);
-  const [times, setTimes] = useState(5);
-  const [reduction, setReduction] = useState(40);
-  const hours = useMemo(() => people * minutes * times / 60, [people, minutes, times]);
-  const fields = [["People doing the task", people, setPeople, 1, 50, ""], ["Minutes per person", minutes, setMinutes, 1, 240, " min"], ["Times per week", times, setTimes, 1, 100, ""], ["Assumed reduction", reduction, setReduction, 0, 90, "%"]] as const;
-  return <div className="grid gap-8 rounded-[30px] border border-white/15 bg-night p-6 text-white shadow-[0_28px_70px_-48px_rgba(34,48,77,.55)] md:grid-cols-[1fr_.9fr] md:p-9">
-    <div><p className="text-[11px] font-semibold uppercase tracking-[.15em] text-white/55">Illustrative estimate</p><h3 className="mt-3 font-heading text-2xl font-semibold">Put a number on the repeated work.</h3><p className="mt-2 max-w-lg text-sm leading-relaxed text-white/75">Use your own inputs. The reduction is hypothetical and is not a forecast or guaranteed saving.</p>
-      <div className="mt-7 grid gap-x-6 gap-y-5 sm:grid-cols-2">{fields.map(([label, value, setter, min, max, suffix]) => <label key={label} className="grid gap-2 text-xs text-white/80"><span className="flex justify-between gap-2">{label}<strong className="text-white">{value}{suffix}</strong></span><input aria-label={label} type="range" min={min} max={max} value={value} onChange={event => setter(Number(event.target.value))} className="w-full accent-[#d66f46]" /></label>)}</div>
-    </div>
-    <div className="flex flex-col justify-center rounded-2xl border border-white/15 bg-white/10 p-6 shadow-inner"><p className="text-xs text-white/65">Current time spent</p><p className="mt-1 font-heading text-5xl font-semibold tabular-nums">{hours.toFixed(1)}<span className="ml-2 text-lg font-normal">hours / week</span></p><div className="my-5 h-px bg-white/15"/><p className="text-xs text-white/65">Possible time under your assumption</p><p className="mt-1 font-heading text-3xl font-semibold tabular-nums">{(hours * (1 - reduction / 100)).toFixed(1)} hours <span className="text-sm font-normal text-white/65">hypothetical</span></p><p className="mt-4 text-[11px] leading-relaxed text-white/55">Formula: people × minutes × times each week. Actual effort and outcomes depend on process exceptions, quality checks and the implementation.</p></div>
-  </div>;
-}
-
-const services = [
-  { title: "Process audit", phase: "Understand", text: "Map one workflow as it runs and identify where effort, errors or waiting gather." },
-  { title: "Process improvement", phase: "Simplify", text: "Remove unnecessary steps, clarify ownership and make repeated work consistent." },
-  { title: "Automation and integration", phase: "Connect", text: "Coordinate suitable routine actions between systems when the current setup supports it." },
-  { title: "AI-assisted workflows", phase: "Assist", text: "Use AI for bounded drafting, sorting or extraction with a clear human review path." },
-];
-function ServiceExplorer() {
-  const [active, setActive] = useState(0);
-  return <div className="grid gap-6 lg:grid-cols-[.72fr_1.28fr] lg:gap-12"><div className="relative border-l border-line pl-4">{services.map((service, index) => <button key={service.title} onClick={() => setActive(index)} aria-pressed={active === index} className={`relative flex min-h-16 w-full items-center gap-3 border-b border-line text-left text-sm transition-colors ${active === index ? "font-semibold text-ink" : "text-ink-2 hover:text-ink"}`}><span className={`absolute -left-[21px] size-2.5 rounded-full ring-4 ring-paper ${active === index ? "bg-signal" : "bg-line"}`} /><span className="font-mono text-[11px] text-ink-3">0{index + 1}</span>{service.title}<ArrowRight className={`ml-auto size-4 transition-transform ${active === index ? "translate-x-1 text-signal" : "text-ink-3"}`} /></button>)}</div><AnimatePresence mode="wait"><motion.div key={active} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: .22, ease: easing }} className="relative min-h-64 overflow-hidden rounded-[28px] border border-line bg-white p-6 sm:p-9"><div aria-hidden className="absolute -bottom-20 -right-12 size-64 rounded-full border border-paper-2"/><p className="eyebrow eyebrow-dot">{services[active].phase}</p><h3 className="relative mt-4 max-w-xl font-heading text-3xl font-semibold">{services[active].title}</h3><p className="relative mt-4 max-w-xl text-base leading-relaxed text-ink-2">{services[active].text}</p><p className="relative mt-8 flex max-w-xl items-start gap-2 border-t border-line pt-4 text-xs leading-relaxed text-ink-3"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-signal"/>Recommendations follow the process. No tool, integration or AI solution is assumed in advance.</p></motion.div></AnimatePresence></div>;
-}
-
-const methodSteps = [
-  { title: "Discover", text: "Talk with the people doing the work and map the current steps." },
-  { title: "Audit", text: "Measure repeated effort and handoffs, then confirm where the bottleneck sits." },
-  { title: "Design", text: "Simplify the process and define owners, exceptions and review points." },
-  { title: "Implement", text: "Put agreed changes in place using appropriate tools and human checks." },
-  { title: "Improve", text: "Compare with the baseline, learn from exceptions and refine the workflow." },
-];
-function MethodStory() {
-  const [active, setActive] = useState(0);
-  return <div className="grid items-start gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-12"><div className="lg:sticky lg:top-28 lg:self-start"><div className="rounded-[28px] bg-ink p-6 text-white sm:p-8"><p className="text-[11px] font-semibold uppercase tracking-[.15em] text-white/55">The Asendai method</p><AnimatePresence mode="wait" initial={false}><motion.div key={active} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: .18, ease: easing }} className="min-h-28"><h3 className="mt-3 font-heading text-3xl font-semibold">{methodSteps[active].title}</h3><p className="mt-3 min-h-14 max-w-lg text-sm leading-relaxed text-white/75">{methodSteps[active].text}</p></motion.div></AnimatePresence><div className="mt-7 flex gap-1.5">{methodSteps.map((_, index) => <span key={index} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${index <= active ? "bg-signal" : "bg-white/20"}`} />)}</div><p className="mt-3 text-[11px] text-white/50">{String(active + 1).padStart(2, "0")} / 05</p></div></div><div className="space-y-3">{methodSteps.map((step, index) => <motion.button key={step.title} onViewportEnter={() => setActive(index)} viewport={{ amount: .6, once: false }} onClick={() => setActive(index)} onFocus={() => setActive(index)} className={`block min-h-40 w-full rounded-[24px] border p-5 text-left transition-colors sm:min-h-[25vh] sm:p-7 ${active === index ? "border-signal/40 bg-signal-soft/40" : "border-line bg-white"}`}><span className="text-[11px] font-semibold uppercase tracking-[.14em] text-ink-3">Phase {String(index + 1).padStart(2, "0")}</span><span className="mt-3 block font-heading text-2xl font-semibold">{step.title}</span><span className="mt-2 block max-w-xl text-sm leading-relaxed text-ink-2">{step.text}</span></motion.button>)}</div></div>;
-}
-
-export function AdaptiveHome() {
-  const [selected, setSelected] = useState("general");
-  const item = byId(selected);
-  const reducedMotion = useReducedMotion();
-  const { scrollY } = useScroll();
-  const heroOffset = useTransform(scrollY, [0, 650], reducedMotion ? [0, 0] : [0, 90]);
-
-  useEffect(() => {
-    const read = () => setSelected(new URLSearchParams(window.location.search).get("industry") || "general");
-    read();
-    window.addEventListener("popstate", read);
-    return () => window.removeEventListener("popstate", read);
-  }, []);
-  function choose(id: string) {
-    setSelected(id);
-    const url = new URL(window.location.href);
-    if (id === "general") url.searchParams.delete("industry");
-    else url.searchParams.set("industry", id);
-    window.history.pushState({}, "", url);
-  }
-
-  return <>
-    <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-10 pt-24 md:pb-12 md:pt-24">
+    <section className="relative isolate overflow-hidden pb-16 pt-28 md:pb-20 md:pt-36">
       <div aria-hidden className="grain absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent_82%)]" />
-      <div className="wrap grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.04fr_.96fr] lg:gap-14">
-        <motion.div className="min-w-0" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65, ease: easing }}>
-          <p className="eyebrow eyebrow-dot">Business process optimisation</p>
-          <h1 className="display mt-5 max-w-3xl text-[clamp(2.8rem,4.8vw,4.4rem)]">Make the work behind your business work better.</h1>
-          <p className="lede mt-6 max-w-xl">Asendai finds operational inefficiencies, improves the way work moves and connects disconnected systems. We understand the process before choosing technology.</p>
-          <div className="mt-8 flex flex-wrap gap-3"><ButtonLink href={bookingHref(selected === "general" ? "" : selected)}>Request an audit</ButtonLink><a href="#problems" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-medium text-ink hover:border-ink">Explore the process <ArrowDown size={15} /></a></div>
-          <p className="mt-5 max-w-md text-xs leading-relaxed text-ink-3">First clarify the work. Then decide what to simplify, connect or support with AI.</p>
+      <div className="wrap grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
+        <div className="min-w-0">
+          <p className="eyebrow eyebrow-dot">Business optimisation + AI implementation</p>
+          <h1 className="display mt-5 max-w-3xl text-[clamp(2.6rem,4.6vw,4.3rem)]">Find where work is slowing your business down. Then fix the right things.</h1>
+          <p className="lede mt-6 max-w-xl">
+            ASND studies how work actually moves through your team, finds the highest-value opportunities to improve it, and builds
+            the right solution (process changes, integrations, automation or AI) around your business.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href={REQUEST}>Request an optimisation audit</ButtonLink>
+            <a href="#method" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-5 text-[15px] font-medium text-ink hover:border-ink">
+              See how the audit works <ArrowDown size={15} aria-hidden />
+            </a>
+          </div>
+          <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-2">No prebuilt software. No AI for AI&rsquo;s sake. We start with the way your business works today.</p>
+        </div>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1, ease: easing }}
+          className="min-w-0 rounded-[30px] border border-line bg-white p-6 shadow-[0_36px_90px_-55px_rgba(34,48,77,.42)] sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[.12em] text-ink-3">What happens today</p>
+          <ol className="relative mt-4 space-y-2 before:absolute before:bottom-5 before:left-[15px] before:top-5 before:w-px before:bg-line">
+            {today.map((t, i) => (
+              <li key={t} className="relative flex items-center gap-3 rounded-xl bg-paper px-3 py-2.5 text-[15px]">
+                <span className={cn("z-10 grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold", i === 0 ? "bg-white text-ink-2" : "bg-signal-soft text-signal-ink")}>{i + 1}</span>
+                {t}
+              </li>
+            ))}
+          </ol>
+          <div className="my-6 flex items-center gap-3 text-sm font-medium text-ink-2"><span className="h-px flex-1 bg-line" />then we look closer<span className="h-px flex-1 bg-line" /></div>
+          <p className="text-xs font-semibold uppercase tracking-[.12em] text-ink-3">What ASND investigates</p>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {investigate.map((t) => (
+              <li key={t} className="flex items-center gap-2.5 rounded-xl bg-night px-3 py-3 text-[14px] font-medium text-white">
+                <Check size={15} className="shrink-0 text-signal" aria-hidden />{t}
+              </li>
+            ))}
+          </ul>
         </motion.div>
-        <div className="relative min-w-0 min-h-[360px] sm:min-h-[410px] lg:min-h-[470px] lg:-translate-y-12">
-          <motion.div style={{ y: heroOffset }} aria-hidden className="absolute right-0 top-2 size-64 rounded-full border border-night/10 sm:right-8 sm:size-80" />
-          <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .7, delay: .12, ease: easing }} className="absolute inset-x-0 top-0 mx-auto max-w-xl rounded-[30px] border border-white/80 bg-white p-5 shadow-[0_36px_90px_-55px_rgba(34,48,77,.42)] sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-ink-3">Work, made visible</p><p className="mt-1 font-heading text-lg font-semibold">One process · several handoffs</p></div><a href="#workflow" className="inline-flex min-h-10 items-center rounded-xl bg-night px-4 py-2 text-left text-white shadow-lg transition-colors hover:bg-night-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-night"><span><span className="block text-[9px] uppercase tracking-wider text-white/60">Start with</span><span className="mt-0.5 block text-xs font-semibold">A real workflow</span></span></a></div>
-            <div className="relative mt-7 space-y-3 before:absolute before:bottom-7 before:left-[15px] before:top-5 before:w-px before:bg-line">{[{ name: "Request", tag: "Intake" }, { name: "Information", tag: "Scattered" }, { name: "Handoff", tag: "Unclear owner" }, { name: "Review", tag: "Manual follow-up" }].map((row, index) => <motion.div key={row.name} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .25 + index * .09 }} className="relative flex items-center gap-3 rounded-xl border border-line bg-paper px-3 py-3"><span className={`z-10 grid size-7 place-items-center rounded-full ${index === 1 ? "bg-signal text-white" : "bg-white text-ink-2"}`}>{index + 1}</span><span className="text-sm font-semibold">{row.name}</span><span className="ml-auto text-[10px] text-ink-3">{row.tag}</span></motion.div>)}</div>
-            <p className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-ink-2">The inefficiency is rarely one dramatic failure. It accumulates between steps.</p>
-          </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Evidence (third-party, sourced, with caveats) ---------- */
+const evidence = [
+  {
+    area: "Customer support",
+    stat: "About 15%",
+    text: "more issues resolved per hour with AI assistance, across more than 5,000 customer-support agents. Gains varied widely by worker; they were largest for less-experienced agents.",
+    source: "Brynjolfsson, Li & Raymond, Generative AI at Work, Quarterly Journal of Economics, 2025",
+    href: "https://academic.oup.com/qje/article/140/2/889/7990658",
+  },
+  {
+    area: "Enterprise adoption",
+    stat: "88%",
+    text: "of surveyed organisations used AI in 2025, while the use of AI agents is still early. Productivity gains are largest in structured work whose output is easy to measure.",
+    source: "Stanford HAI, AI Index Report 2026, Economy chapter",
+    href: "https://hai.stanford.edu/ai-index/2026-ai-index-report/economy",
+  },
+  {
+    area: "Business-level value is not automatic",
+    stat: "80% vs 37%",
+    text: "80% of respondents said AI improved their own productivity; 37% said AI contributed any EBIT to their organisation. Individual tool use does not automatically become business value.",
+    source: "McKinsey, The State of AI in 2026 (1,719 respondents, May–June 2026)",
+    href: "https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai",
+  },
+];
+
+function Evidence() {
+  return (
+    <section className="border-y border-line bg-paper-2 py-16 md:py-24">
+      <div className="wrap">
+        <Head eyebrow="What the research shows" title="AI can improve performance. But the result depends heavily on the work being changed." />
+        <div className="grid gap-4 md:grid-cols-3">
+          {evidence.map((e) => (
+            <article key={e.area} className="flex flex-col rounded-[24px] bg-white p-6 sm:p-7">
+              <p className="text-sm font-semibold text-ink-2">{e.area}</p>
+              <p className="mt-4 font-heading text-4xl font-semibold tracking-tight">{e.stat}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{e.text}</p>
+              <a href={e.href} target="_blank" rel="noopener noreferrer" className="mt-auto pt-5 text-[13px] leading-snug text-ink-3 underline underline-offset-2 hover:text-ink">{e.source}</a>
+            </article>
+          ))}
+        </div>
+        <p className="mt-8 font-heading text-xl font-semibold">That is why ASND starts with the workflow, not the tool.</p>
+        <p className="mt-2 text-sm text-ink-2">These are third-party findings, not claims about ASND&rsquo;s own outcomes.</p>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- What ASND looks for ---------- */
+const areas = [
+  ["Repeated work", "Tasks people copy, check, chase or recreate every day."],
+  ["Handoffs", "Work that waits because ownership, approval or context is unclear."],
+  ["Software & data", "Systems that do not communicate, or need people to bridge them manually."],
+  ["Customer flow", "Delays or friction between discovery, enquiry, sale and repeat business."],
+  ["Decision information", "Reports and information that take too long to assemble or are hard to trust."],
+  ["Hidden opportunities", "Processes that appear to work but could need materially less effort."],
+];
+
+function LooksFor() {
+  return (
+    <section className="py-16 md:py-24">
+      <div className="wrap">
+        <Head eyebrow="What ASND looks for" title="Six places where effort quietly leaks away." />
+        <div className="grid gap-px overflow-hidden rounded-[24px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {areas.map(([t, d]) => (
+            <div key={t} className="bg-paper p-6 sm:p-7">
+              <span className="block size-2.5 rounded-full bg-signal" aria-hidden />
+              <h3 className="mt-5 font-heading text-xl font-semibold">{t}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{d}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
+  );
+}
 
-    <motion.section id="problems" className="scroll-mt-20 border-y border-line bg-paper-2 py-16 md:py-24" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: .1 }} transition={{ duration: .45 }}>
-      <div className="wrap"><div className="mb-9 grid gap-5 lg:grid-cols-[.8fr_1.2fr] lg:items-end"><div><p className="eyebrow eyebrow-dot">Where the hours go</p><h2 className="h2 mt-3">Small bottlenecks become a big part of the week.</h2></div><p className="lede">Choose a pattern to see how it affects daily work and what a clearer process could change.</p></div><ProblemExplorer /></div>
-    </motion.section>
+/* ---------- Method: six phases ---------- */
+const phases = [
+  { name: "Discover", line: "Understand how the business really works", text: "We interview leaders, team heads and the people doing the work. We map important workflows, tools, handoffs, repetitive tasks and where time is being spent." },
+  { name: "Diagnose", line: "Find the constraint", text: "We compare what people tell us with how the work actually moves. We look for delays, duplicated effort, missed opportunities and processes that could work with less effort." },
+  { name: "Prioritise", line: "Decide what is worth changing", text: "We compare opportunities by expected value, implementation effort, risk and dependencies. Quick wins come first when they make sense; larger changes follow only when the case is clear." },
+  { name: "Design", line: "Define the better workflow", text: "We simplify the process before adding technology. We define ownership, inputs, exceptions, approvals and where people should remain in control." },
+  { name: "Implement", line: "Build and connect the solution", text: "Depending on the problem, we may integrate existing software, automate routine steps or build AI-assisted workflows around the systems your team already uses." },
+  { name: "Measure & improve", line: "Make the change stick", text: "We compare the new workflow with the baseline, train the people using it and continue improving the system through ongoing support." },
+];
 
-    <section id="industry" className="scroll-mt-20 py-16 md:py-24"><div className="wrap"><div className="mb-9 grid gap-6 lg:grid-cols-[1fr_.8fr] lg:items-end"><div><p className="eyebrow eyebrow-dot">Explore your kind of work</p><h2 className="h2 mt-3 max-w-3xl">Different industries. Distinct operational realities.</h2></div><p className="text-sm leading-relaxed text-ink-2">Choose an industry to change the workflow story below. You can switch at any time; this is an illustration, not a customer case.</p></div><IndustryGrid selected={selected} onSelect={choose} /></div></section>
+function Method() {
+  const [active, setActive] = useState(0);
+  return (
+    <section id="method" className="scroll-mt-20 border-y border-line bg-white py-16 md:py-24">
+      <div className="wrap">
+        <Head eyebrow="How the audit works" title="From diagnosis to a working solution, in six phases." />
+        <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-12">
+          <div className="hidden lg:block">
+            <div className="sticky top-28 rounded-[28px] bg-night p-8 text-white">
+              <p className="text-sm text-white/75">Phase {active + 1} of {phases.length}</p>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={active} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2, ease: easing }}>
+                  <h3 className="mt-3 font-heading text-3xl font-semibold">{phases[active].name}</h3>
+                  <p className="mt-2 text-[15px] text-white/85">{phases[active].line}</p>
+                </motion.div>
+              </AnimatePresence>
+              <div className="mt-7 flex gap-1.5" aria-hidden>
+                {phases.map((_, i) => <span key={i} className={cn("h-1 flex-1 rounded-full transition-colors duration-200", i <= active ? "bg-signal" : "bg-white/20")} />)}
+              </div>
+            </div>
+          </div>
+          <ol className="space-y-3">
+            {phases.map((p, i) => (
+              <motion.li key={p.name} onViewportEnter={() => setActive(i)} viewport={{ amount: 0.6 }}
+                className={cn("rounded-[22px] border p-6 transition-colors duration-300 sm:p-7", active === i ? "border-signal/50 bg-signal-soft/40" : "border-line bg-paper")}>
+                <p className="text-sm font-medium text-ink-2">Phase {i + 1}</p>
+                <h3 className="mt-2 font-heading text-2xl font-semibold">{p.name} <span className="font-normal text-ink-2">— {p.line}</span></h3>
+                <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-2">{p.text}</p>
+              </motion.li>
+            ))}
+          </ol>
+        </div>
+        <p className="mt-12 max-w-3xl font-heading text-2xl font-semibold leading-snug sm:text-3xl">The audit determines the intervention. The intervention does not determine the audit.</p>
+      </div>
+    </section>
+  );
+}
 
-    <section id="workflow" className="scroll-mt-20 bg-white py-16 md:py-24"><div className="wrap"><div className="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p className="eyebrow eyebrow-dot">A closer look</p><AnimatePresence mode="wait"><motion.h2 key={selected + "-title"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: .2 }} className="h2 mt-3 max-w-3xl">{selected === "general" ? "Follow the work, stage by stage." : item.workflow}</motion.h2></AnimatePresence><p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-2">Scroll through the stages or select one. Compare today with a possible redesign; the right answer depends on the real process.</p></div><Link href={bookingHref(selected === "general" ? "" : selected)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-night px-5 text-sm font-medium text-white hover:bg-night-2">Explore this in an audit <ArrowRight size={15} /></Link></div><WorkflowStory key={item.id} item={item} /></div></section>
+/* ---------- One illustrative example ---------- */
+const current = [
+  "Enquiry arrives",
+  "Someone manually checks the inbox",
+  "Lead details are copied into the CRM",
+  "Ownership is assigned manually",
+  "Follow-up depends on an individual remembering",
+  "Management compiles pipeline status later",
+];
+const redesign = [
+  "Enquiry captured once",
+  "Required information validated",
+  "Owner assigned by agreed rules",
+  "CRM updated automatically",
+  "Routine follow-up scheduled",
+  "A salesperson handles judgement and conversation",
+  "Pipeline status available continuously",
+];
 
-    <section className="py-16 md:py-24"><div className="wrap"><div className="mb-9 grid gap-5 lg:grid-cols-[.8fr_1.2fr] lg:items-end"><div><p className="eyebrow eyebrow-dot">Make a baseline</p><h2 className="h2 mt-3">Estimate time spent on a repeated task.</h2></div><p className="text-sm leading-relaxed text-ink-2">The calculator uses your inputs. Possible time reduction is an assumption for exploration, not an Asendai result or promise.</p></div><HoursCalculator /></div></section>
+function Example() {
+  const [view, setView] = useState<"current" | "redesign">("current");
+  const steps = view === "current" ? current : redesign;
+  return (
+    <section className="py-16 md:py-24">
+      <div className="wrap">
+        <Head eyebrow="What this might look like" title="Inbound enquiry to sales follow-up." />
+        <div className="rounded-[30px] border border-line bg-white p-5 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="max-w-xl text-sm leading-relaxed text-ink-2">
+              <strong className="text-ink">Illustrative example, not an ASND customer result.</strong> The right design depends on the company, systems, risk and workflow.
+            </p>
+            <div className="flex rounded-full bg-paper p-1 ring-1 ring-line" role="group" aria-label="Compare the workflow">
+              {(["current", "redesign"] as const).map((v) => (
+                <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+                  className={cn("min-h-11 rounded-full px-4 text-sm font-semibold transition-colors", view === v ? "bg-night text-white" : "text-ink-2 hover:text-ink")}>
+                  {v === "current" ? "Current" : "Possible redesign"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.ol key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25, ease: easing }}
+              className="mt-7 grid gap-2" aria-live="polite">
+              {steps.map((s, i) => (
+                <li key={s} className={cn("flex items-center gap-3 rounded-xl px-4 py-3 text-[15px]", view === "redesign" ? "bg-paper" : "bg-paper")}>
+                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold",
+                    view === "redesign" ? (s.startsWith("A salesperson") ? "bg-signal text-white" : "bg-night text-white") : "bg-white text-ink-2 ring-1 ring-line")}>
+                    {view === "redesign" ? <Check size={14} aria-hidden /> : i + 1}
+                  </span>
+                  {s}
+                  {view === "redesign" && s.startsWith("A salesperson") && <span className="ml-auto hidden rounded-full bg-signal-soft px-2.5 py-1 text-xs font-semibold text-signal-ink sm:inline">Human judgement</span>}
+                </li>
+              ))}
+            </motion.ol>
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-    <section className="border-y border-line bg-paper-2 py-16 md:py-24"><div className="wrap"><div className="mb-9"><p className="eyebrow eyebrow-dot">Ways to improve operations</p><h2 className="h2 mt-3 max-w-3xl">The process determines the intervention.</h2></div><ServiceExplorer /></div></section>
+/* ---------- Calculator (no default reduction: the visitor chooses) ---------- */
+const nf = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 });
 
-    <section id="method" className="scroll-mt-20 py-16 md:py-24"><div className="wrap"><div className="mb-9 grid gap-5 lg:grid-cols-[1fr_.8fr] lg:items-end"><div><p className="eyebrow eyebrow-dot">A measured approach</p><h2 className="h2 mt-3">Understand, improve, then measure again.</h2></div><p className="text-sm leading-relaxed text-ink-2">Scroll the phases to see how discovery becomes a practical change and an observable result.</p></div><MethodStory /></div></section>
+function NumberField({ id, label, value, onChange, min, max }: { id: string; label: string; value: number; onChange: (v: number) => void; min: number; max: number }) {
+  return (
+    <label htmlFor={id} className="grid gap-2 text-sm font-medium text-white">
+      {label}
+      <input id={id} type="number" inputMode="numeric" min={min} max={max} value={Number.isNaN(value) ? "" : value}
+        onChange={(e) => onChange(Math.max(0, Math.min(max, Number(e.target.value))))}
+        className="min-h-12 rounded-xl border border-white/20 bg-white/10 px-4 text-base text-white outline-none focus:border-white focus:ring-2 focus:ring-signal/50" />
+    </label>
+  );
+}
 
-    <section className="pb-16 md:pb-24"><div className="wrap"><div className="relative overflow-hidden rounded-[32px] bg-night px-6 py-12 text-white sm:px-10 md:py-16"><div aria-hidden className="absolute -right-24 -top-28 size-80 rounded-full border border-white/10"/><div className="relative grid gap-7 lg:grid-cols-[1fr_auto] lg:items-end"><div><p className="text-xs font-semibold uppercase tracking-[.14em] text-white/60">Request an audit</p><h2 className="mt-4 max-w-3xl font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">Start with one process that should work better.</h2><p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">Describe the workflow and the part that takes too much effort. We’ll discuss whether an audit is a useful next step.</p></div><ButtonLink href={bookingHref(selected === "general" ? "" : selected)} variant="signal">Request an audit</ButtonLink></div></div></div></section>
+function Calculator() {
+  const [people, setPeople] = useState(6);
+  const [minutes, setMinutes] = useState(12);
+  const [times, setTimes] = useState(20);
+  const [weeks, setWeeks] = useState(48);
+  const [share, setShare] = useState<number | null>(null);
+  const [custom, setCustom] = useState("");
+  const weekly = useMemo(() => (people * minutes * times) / 60, [people, minutes, times]);
+  const annual = weekly * weeks;
+  const pct = share === -1 ? Math.max(0, Math.min(100, Number(custom) || 0)) : share;
 
-    <section className="pb-20 md:pb-28"><div className="wrap grid gap-8 lg:grid-cols-[.7fr_1.3fr]"><div><p className="eyebrow eyebrow-dot">Questions</p><h2 className="h2 mt-3">Before you begin.</h2></div><Faq items={commonFaq} /></div></section>
-  </>;
+  return (
+    <section id="calculator" className="scroll-mt-20 border-y border-line bg-paper-2 py-16 md:py-24">
+      <div className="wrap">
+        <Head eyebrow="Make a baseline" title="How much time does one repeated task take?" lede="Use your own numbers. You choose the reduction scenario; we do not assume one." />
+        <div className="grid gap-8 rounded-[30px] bg-night p-6 text-white sm:p-9 md:grid-cols-[1fr_.9fr]">
+          <div className="grid content-start gap-5 sm:grid-cols-2">
+            <NumberField id="c-people" label="People who perform the task" value={people} onChange={setPeople} min={1} max={500} />
+            <NumberField id="c-min" label="Minutes each time" value={minutes} onChange={setMinutes} min={1} max={480} />
+            <NumberField id="c-times" label="Times per person per week" value={times} onChange={setTimes} min={1} max={200} />
+            <NumberField id="c-weeks" label="Working weeks per year" value={weeks} onChange={setWeeks} min={1} max={52} />
+            <fieldset className="sm:col-span-2">
+              <legend className="text-sm font-medium">Potential reducible share (your assumption)</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[10, 25, 40].map((v) => (
+                  <button key={v} type="button" onClick={() => setShare(v)} aria-pressed={share === v}
+                    className={cn("min-h-11 rounded-full px-5 text-sm font-semibold transition-colors", share === v ? "bg-white text-ink" : "bg-white/10 text-white hover:bg-white/20")}>{v}%</button>
+                ))}
+                <button type="button" onClick={() => setShare(-1)} aria-pressed={share === -1}
+                  className={cn("min-h-11 rounded-full px-5 text-sm font-semibold transition-colors", share === -1 ? "bg-white text-ink" : "bg-white/10 text-white hover:bg-white/20")}>Custom</button>
+                {share === -1 && (
+                  <label className="flex items-center gap-2 text-sm">
+                    <span className="sr-only">Custom percentage</span>
+                    <input type="number" min={0} max={100} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="%"
+                      className="min-h-11 w-24 rounded-full border border-white/20 bg-white/10 px-4 text-base text-white outline-none focus:border-white" />%
+                  </label>
+                )}
+              </div>
+            </fieldset>
+          </div>
+          <div className="flex flex-col justify-center rounded-2xl bg-white/10 p-6" aria-live="polite">
+            <p className="text-sm text-white/85">Your current inputs imply</p>
+            <p className="mt-1 font-heading text-5xl font-semibold tabular-nums">{nf.format(annual)}<span className="ml-2 text-lg font-normal">hours a year</span></p>
+            <p className="mt-1 text-sm text-white/85">({nf.format(weekly)} hours a week)</p>
+            <div className="my-5 h-px bg-white/20" />
+            {pct === null ? (
+              <p className="text-[15px] text-white/85">Choose a reduction scenario to see how much capacity it would release.</p>
+            ) : (
+              <p className="text-[15px] text-white/90">Under your <strong className="text-white">{pct}% reduction assumption</strong>, about{" "}
+                <strong className="font-heading text-2xl text-white tabular-nums">{nf.format(annual * pct / 100)} hours</strong> of capacity would become available.</p>
+            )}
+            <p className="mt-5 text-sm leading-relaxed text-white/80">This is a scenario, not a forecast. Actual reducible effort depends on exceptions, implementation quality, review requirements, system constraints and adoption.</p>
+          </div>
+        </div>
+        <a href={REQUEST} className="group mt-6 inline-flex items-center gap-2 text-[15px] font-semibold text-ink underline-offset-4 hover:underline">
+          Want to know what portion may actually be reducible? Map this workflow with ASND
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- What you receive ---------- */
+const deliverables = [
+  ["Current-state workflow map", "Where work begins, moves, waits and requires human intervention."],
+  ["Bottleneck & opportunity analysis", "Where time, cost, quality or growth is being constrained."],
+  ["Prioritised opportunity map", "Improvements ranked by value, effort, feasibility and risk."],
+  ["Recommended future workflow", "The process design, before any specific technology is selected."],
+  ["Implementation roadmap", "What to improve first, what can wait and what needs a larger build."],
+  ["Implementation scope", "Where ASND can build, integrate, automate or support AI deployment."],
+];
+
+function Receive() {
+  return (
+    <section id="receive" className="scroll-mt-20 py-16 md:py-24">
+      <div className="wrap">
+        <Head eyebrow="What you receive" title="An audit should leave you knowing what to do next." lede="A typical audit can include:" />
+        <ol className="grid gap-3 md:grid-cols-2">
+          {deliverables.map(([t, d], i) => (
+            <li key={t} className="flex gap-4 rounded-[20px] border border-line bg-white p-5 sm:p-6">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-night text-sm font-semibold text-white">{i + 1}</span>
+              <div>
+                <h3 className="font-heading text-lg font-semibold">{t}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Why ASND ---------- */
+const compare = [
+  ["Starts with", "A technology or automation", "Your workflow and business objective"],
+  ["Diagnosis", "Usually limited to implementation scope", "Interviews, process mapping, metrics and constraints"],
+  ["Recommendation", "Mostly technology-led", "Process, integration, automation or AI"],
+  ["Prioritisation", "What can be built", "What is most worth changing"],
+  ["Delivery", "Build", "Diagnose, design, build, train and support"],
+];
+
+function WhyAsendai() {
+  return (
+    <section className="border-y border-line bg-white py-16 md:py-24">
+      <div className="wrap">
+        <Head eyebrow="Why ASND" title="We do not arrive with a prebuilt product and look for somewhere to install it."
+          lede="We start with your business. Founded by Krrish, Aryan and Ira, ASND combines process discipline with the ability to build what the audit recommends." />
+        <div className="overflow-x-auto rounded-[22px] border border-line">
+          <table className="w-full min-w-[560px] border-collapse text-left text-[15px]">
+            <caption className="sr-only">How ASND&rsquo;s operating model compares with a typical tool or AI agency</caption>
+            <thead>
+              <tr className="bg-paper">
+                <th scope="col" className="p-4 font-medium text-ink-2"><span className="sr-only">Aspect</span></th>
+                <th scope="col" className="p-4 font-semibold text-ink-2">Typical tool / AI agency</th>
+                <th scope="col" className="bg-night p-4 font-semibold text-white">ASND</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compare.map(([a, b, c]) => (
+                <tr key={a} className="border-t border-line">
+                  <th scope="row" className="p-4 font-semibold">{a}</th>
+                  <td className="p-4 text-ink-2">{b}</td>
+                  <td className="bg-signal-soft/40 p-4 font-medium">{c}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-ink-2">&ldquo;Typical&rdquo; describes a common pattern, not every agency. It explains how we work rather than criticising anyone.</p>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- FAQ ---------- */
+const faq = [
+  { q: "What does an audit cover?", a: "One or more workflows you choose, agreed up front. We map how the work moves today, measure where time and waiting gather, and prioritise what is worth changing." },
+  { q: "What access do you need?", a: "At the start, none. We work from interviews and from how your team shows us the work. If a later build needs access to a system, we agree exactly what, and you approve it first." },
+  { q: "What happens to our data?", a: "No sensitive customer data is needed to request or start an audit. Interview notes stay confidential to your engagement, and nothing involving client data happens without your written go-ahead. See our privacy policy." },
+  { q: "Do you implement the recommendations?", a: "Yes, if you want us to. We can simplify the process, integrate existing software, automate routine steps or build AI-assisted workflows, then train your team and support the system afterwards." },
+  { q: "How long does it take?", a: "It depends on how many workflows are in scope and how many people we speak to. We agree the timeline with you before starting." },
+  { q: "How is it priced?", a: "We scope each audit with you before any commitment, so you know what is included before work begins. Ask us about current terms when you request an audit." },
+];
+
+/* ---------- Page ---------- */
+export function AdaptiveHome() {
+  return (
+    <>
+      <Hero />
+      <Evidence />
+      <LooksFor />
+      <Method />
+      <Example />
+      <Calculator />
+      <Receive />
+      <WhyAsendai />
+
+      <section id="faq" className="scroll-mt-20 py-16 md:py-24">
+        <div className="wrap grid gap-8 lg:grid-cols-[.7fr_1.3fr]">
+          <div><p className="eyebrow eyebrow-dot">Questions</p><h2 className="h2 mt-3">The practical details.</h2></div>
+          <Faq items={faq} />
+        </div>
+      </section>
+
+      <section className="pb-16 md:pb-24">
+        <div className="wrap">
+          <div className="relative overflow-hidden rounded-[32px] bg-night px-6 py-12 text-white sm:px-10 md:py-16">
+            <div aria-hidden className="absolute -right-24 -top-28 size-80 rounded-full border border-white/10" />
+            <div className="relative grid gap-7 lg:grid-cols-[1fr_auto] lg:items-end">
+              <div>
+                <h2 className="max-w-3xl font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">You do not need to know what should be automated. That is the point of the audit.</h2>
+                <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/85">Tell us how your business operates and where work feels harder than it should. We will review the context and decide whether an ASND audit is a sensible next step.</p>
+                <p className="mt-4 flex items-center gap-2 text-sm text-white/85"><ShieldCheck size={16} className="text-signal" aria-hidden />No sensitive customer data required at this stage.</p>
+              </div>
+              <ButtonLink href={REQUEST} variant="light">Request an optimisation audit</ButtonLink>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }

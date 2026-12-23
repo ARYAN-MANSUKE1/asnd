@@ -26,7 +26,7 @@ export function Hero() {
         </h1>
         <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.55 }}>
           <p className="lede mt-7">
-            Asendai maps how work actually moves through your business, pinpoints the steps that cost the most time, then
+            ASND maps how work actually moves through your business, pinpoints the steps that cost the most time, then
             streamlines them, using AI where it genuinely helps.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">

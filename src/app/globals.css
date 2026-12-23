@@ -23,6 +23,7 @@
   --color-night-2: var(--night-2);
   --color-signal: var(--signal);
   --color-signal-soft: var(--signal-soft);
+  --color-signal-ink: var(--signal-ink);
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -64,7 +65,7 @@
   /* Palette: Cobalt Dust #435A86, Persimmon #D66F46, Parchment #E3D5BB (taken from the founders' reference image) */
   --ink: #22304d;          /* deep cobalt, for text */
   --ink-2: #54607a;
-  --ink-3: #8a8c94;
+  --ink-3: #66676e;        /* darkened to pass WCAG AA (4.5:1) on parchment and cream */
   --paper: #f6ead9;        /* light parchment page, warmed (same lightness) */
   --paper-2: #e3d5bb;      /* parchment */
   --line: #d6c8ad;
@@ -72,6 +73,7 @@
   --night-2: #364b73;
   --signal: #d66f46;       /* persimmon */
   --signal-soft: #f4dccf;
+  --signal-ink: #a24a26;   /* persimmon darkened for small text (4.5:1+); --signal stays for large marks */
 
   --background: var(--paper);
   --foreground: var(--ink);
