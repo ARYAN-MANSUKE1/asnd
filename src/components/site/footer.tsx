@@ -1,5 +1,16 @@
 import Link from "next/link";
-import {ArrowUpRight} from "lucide-react";
-import {Mark} from "@/components/site/logo";
-import {site} from "@/lib/site";
-export function Footer(){return <footer className="relative overflow-hidden bg-night text-white"><div className="wrap grid gap-10 pb-10 pt-14 md:grid-cols-[1fr_auto] md:items-start md:pt-16"><div className="max-w-xl"><p className="font-heading text-3xl font-semibold leading-tight tracking-tight">Find where work is slowing your business down. Then fix the right things.</p><a href={`mailto:${site.email}`} className="mt-5 inline-flex items-center gap-1.5 text-sm text-white/80 hover:text-white">{site.email}<ArrowUpRight size={15}/></a></div><div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/80"><Link href="/">Home</Link><Link href="/#method">How it works</Link><Link href="/#receive">What you receive</Link><Link href="/request-audit/">Request an audit</Link><Link href="/privacy/">Privacy policy</Link></div></div><div className="wrap flex items-end justify-between gap-2 border-t border-white/10 py-5"><p className="text-xs text-white/60">© {new Date().getFullYear()} ASND · Made in India</p><div aria-hidden className="flex items-end gap-2 opacity-20"><Mark className="size-8 text-white"/><span className="font-heading text-2xl font-semibold">ASND</span></div></div></footer>}
+import { Logo, Name } from "@/components/site/logo";
+import { site } from "@/lib/site";
+
+export function Footer() {
+  return (
+    <footer className="relative -mt-px bg-navy text-creme">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-5 border-t border-creme/12 py-8 text-sm text-creme/75">
+        <Link href="/" aria-label="ASND home"><Logo className="h-6 w-auto text-creme" /></Link>
+        <a href={`mailto:${site.email}`} className="hover:text-creme">{site.email}</a>
+        <Link href="/privacy/" className="hover:text-creme">Privacy policy</Link>
+        <p>© {new Date().getFullYear()} <Name className="text-creme" /> · Made in India</p>
+      </div>
+    </footer>
+  );
+}

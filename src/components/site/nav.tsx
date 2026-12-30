@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/site/logo";
 import { nav } from "@/lib/site";
+import { usePastLanding } from "@/lib/use-past-landing";
 import { cn } from "@/lib/utils";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -18,6 +19,9 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const scrolledRef = useRef(false);
+  // The landing screen has its own links; the bar arrives once that has scrolled away.
+  const past = usePastLanding();
+  const hidden = pathname === "/" && !past && !open;
   useMotionValueEvent(scrollY, "change", (y) => {
     const next = y > 24;
     if (next !== scrolledRef.current) {
@@ -40,17 +44,23 @@ export function Nav() {
 
   return (
     <>
-      <motion.header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
+      <motion.header
+        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4"
+        inert={hidden}
+        initial={false}
+        animate={hidden ? { opacity: 0, y: -24 } : { opacity: 1, y: 0 }}
+        transition={{ duration: hidden ? 0.25 : 0.5, ease }}
+      >
         <div
           className={cn(
             "mx-auto flex h-14 max-w-[1120px] items-center justify-between rounded-full border pl-5 pr-2 transition-[background,box-shadow,border-color] duration-300",
             scrolled || open
-              ? "border-line/80 bg-white/85 shadow-[0_8px_30px_rgba(34,48,77,0.08)] backdrop-blur-xl backdrop-saturate-150"
-              : "border-line/50 bg-white/60 shadow-[0_4px_20px_rgba(34,48,77,0.04)] backdrop-blur-md",
+              ? "border-line bg-white shadow-[0_8px_30px_rgba(19,25,54,0.08)]"
+              : "border-line/60 bg-white/80",
           )}
         >
           <Link href="/" aria-label="ASND home" className="rounded-full">
-            <Logo />
+            <Logo className="h-[19px] w-auto text-navy" />
           </Link>
 
           <nav className="hidden items-center md:flex" onMouseLeave={() => setHover(null)} aria-label="Main">
@@ -102,7 +112,7 @@ export function Nav() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-40 bg-white px-6 pt-28 md:hidden"
+            className="fixed inset-0 z-40 bg-paper px-6 pt-28 md:hidden"
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}

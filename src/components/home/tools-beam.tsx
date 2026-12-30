@@ -2,7 +2,7 @@
 
 import { forwardRef, useRef } from "react";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
-import { Mark } from "@/components/site/logo";
+import { Logo } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 
 /* The tools a small Indian business already runs on, connected into one workflow (animated beams from Magic UI). */
@@ -32,7 +32,7 @@ export function ToolsBeam() {
         {LEFT.map(([n, s], i) => <Tool key={n} ref={l[i]} name={n} short={s} className={i === 1 ? "-ml-2 sm:ml-6" : ""} />)}
       </div>
       <div ref={hub} className="z-10 grid size-20 shrink-0 place-items-center rounded-[26px] bg-night text-white shadow-[0_20px_50px_-20px_rgba(17,17,19,0.6)] md:size-24">
-        <Mark className="size-9 md:size-10" />
+        <Logo className="h-4 w-auto md:h-5" />
       </div>
       <div className="flex flex-col items-end gap-8">
         {RIGHT.map(([n, s], i) => <Tool key={n} ref={r[i]} name={n} short={s} className={i === 1 ? "-mr-2 sm:mr-6" : ""} />)}

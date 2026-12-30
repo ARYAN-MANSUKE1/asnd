@@ -1,0 +1,74 @@
+/* The dot landing screen (dot-landing.tsx). It uses .landing from globals.css, but scrolls away with the page instead of staying pinned. */
+.landing.dotland { position: relative; min-height: 340px; }
+.dotland__stage {
+  --logo: min(78vw, (100svh - 330px) * 3.42, 1360px);
+  position: relative;
+  display: grid;
+  height: 100%;
+  place-content: center;
+  justify-items: center;
+  padding-top: 20px;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  touch-action: pan-y;
+}
+.dotland__dots { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The dots are drawn exactly over the flat logo, which only shows when a browser cannot draw them. */
+.dotland__logo { width: var(--logo); pointer-events: none; }
+.dotland__logo svg { opacity: 0; }
+[data-flat] .dotland__logo svg { opacity: 1; }
+.dotland__words { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; width: var(--logo); margin-top: clamp(20px, 5.4svh, 60px); font-size: clamp(16px, 1.25vw, 22px); }
+.dotland__words > :last-child { justify-self: end; }
+.dotland__words button { margin-block: -12px; padding-block: 12px; cursor: pointer; }
+.dotland__words span { opacity: .45; transition: opacity .5s; }
+.dotland__words [data-on] span, .dotland__words button:hover span { opacity: 1; }
+/* the small logo waits in a light navy: a faded creme logo turns grey */
+.dotland__name { color: var(--navy-3); transition: color .5s; }
+.dotland__words [data-on] .dotland__name, .dotland__words button:hover .dotland__name { color: inherit; }
+.dotland__actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: clamp(18px, 4.6svh, 50px); }
+@media (max-width: 480px) {  /* phones: a wide name, large words, two slim buttons side by side */
+  .dotland__stage { --logo: min(87vw, (100svh - 270px) * 3.42); padding-top: 0; }
+  .dotland__words { display: flex; justify-content: space-between; margin-top: 30px; font-size: clamp(20px, 6vw, 26px); }
+  .dotland__actions { flex-wrap: nowrap; gap: 12px; width: var(--logo); margin-top: 38px; }
+  .dotland__actions .pearl { flex: 1 1 0; }
+  .dotland__actions .pearl__body { height: 46px; padding: 0 8px; }
+  .dotland__actions .pearl__text { font-size: clamp(13.5px, 3.85vw, 16px); }
+}
+@media (max-height: 460px) { .dotland__stage { --logo: min(80vw, (100svh - 220px) * 3.42); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dotland__enter { animation: dotland-appear 1s ease var(--enter, 0ms) backwards; }
+}
+@keyframes dotland-appear { from { opacity: 0; } }
+
+/* ---------- Magnetic pearl buttons ---------- */
+/* <a class="pearl"> or <a class="pearl pearl--glass">; src/lib/pearl-magnet.ts adds the pull. */
+.pearl { --mx: 50%; --my: 0%; --lit: 0; position: relative; display: inline-flex; border-radius: 99px; color: var(--navy); -webkit-tap-highlight-color: transparent; }
+.pearl__body { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 60px; padding: 0 36px; overflow: hidden; border-radius: inherit; isolation: isolate;
+  background: radial-gradient(60% 90% at 14% 108%, rgb(255 90 54 / .30), transparent 72%), radial-gradient(60% 100% at 88% 110%, rgb(92 108 205 / .38), transparent 72%), linear-gradient(180deg, #fffdf2 0%, #fdf6e2 40%, #f0e5cc 74%, #fff6e2 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .75), inset 0 -10px 16px -8px rgb(58 40 60 / .30), inset 0 -2px 3px rgb(255 255 255 / .9), inset 0 8px 12px -6px rgb(120 104 96 / .30), 0 1px 2px rgb(4 6 18 / .5), 0 14px 26px -10px rgb(4 6 18 / .75), 0 0 calc(26px + 26px * var(--lit)) -6px rgb(255 206 178 / calc(.22 + .4 * var(--lit)));
+  transition: box-shadow .5s ease, scale .35s cubic-bezier(.2, 1.6, .4, 1); }
+/* mother-of-pearl colours that gather under the pointer */
+.pearl__body::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: calc(.35 + .65 * var(--lit)); transition: opacity .5s;
+  background: radial-gradient(90px 60px at var(--mx) var(--my), rgb(255 255 255 / .95), transparent 70%), radial-gradient(150px 90px at calc(var(--mx) + 34px) calc(var(--my) + 18px), rgb(255 122 84 / .42), transparent 72%), radial-gradient(170px 100px at calc(var(--mx) - 46px) calc(var(--my) + 26px), rgb(112 128 226 / .40), transparent 72%); }
+/* the curved reflection across the middle */
+.pearl__body::after { content: ""; position: absolute; left: -12%; right: -12%; top: -90%; height: 166%; z-index: -1; border-radius: 50%; background: linear-gradient(180deg, rgb(255 255 255 / .2) 55%, rgb(255 255 255 / .62)); }
+.pearl__text { position: relative; font-size: 17px; font-weight: 600; letter-spacing: -.005em; white-space: nowrap; text-shadow: 0 1px 0 rgb(255 255 255 / .75); }
+/* the bright cap at the top */
+.pearl__cap { position: absolute; left: 15px; right: 15px; top: 4px; z-index: -1; height: 44%; border-radius: 99px 99px 60px 60px; background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0) 88%); transition: translate .5s cubic-bezier(.22, 1, .36, 1), opacity .5s; }
+.pearl:hover .pearl__cap { translate: 0 1.5px; }
+.pearl:active .pearl__body { scale: .95; transition-duration: .5s, .12s; }
+
+.pearl--glass { color: var(--creme); }
+.pearl--glass .pearl__body { background: radial-gradient(60% 90% at 12% 112%, rgb(255 90 54 / .26), transparent 72%), radial-gradient(60% 100% at 88% 112%, rgb(122 140 240 / .34), transparent 74%), linear-gradient(180deg, rgb(74 84 142 / .34) 0%, rgb(22 28 62 / .38) 46%, rgb(8 11 30 / .60) 80%, rgb(58 66 118 / .50) 100%);
+  -webkit-backdrop-filter: blur(9px) saturate(1.4); backdrop-filter: blur(9px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgb(255 252 233 / .17), inset 0 1px 1px rgb(255 252 233 / .48), inset 0 -1px 2px rgb(255 252 233 / .30), inset 0 -12px 16px -10px rgb(170 184 255 / .34), 0 1px 2px rgb(4 6 18 / .5), 0 14px 26px -10px rgb(4 6 18 / .75), 0 0 calc(20px + 26px * var(--lit)) -6px rgb(140 156 255 / calc(.10 + .36 * var(--lit))); }
+.pearl--glass .pearl__body::before { opacity: calc(.16 + .6 * var(--lit)); background: radial-gradient(80px 50px at var(--mx) var(--my), rgb(255 252 233 / .55), transparent 70%), radial-gradient(150px 90px at calc(var(--mx) + 34px) calc(var(--my) + 18px), rgb(255 90 54 / .55), transparent 72%), radial-gradient(170px 100px at calc(var(--mx) - 46px) calc(var(--my) + 26px), rgb(112 128 240 / .6), transparent 72%); }
+.pearl--glass .pearl__body::after { background: linear-gradient(180deg, rgb(255 252 233 / .02) 55%, rgb(255 252 233 / .15)); }
+.pearl--glass .pearl__text { text-shadow: 0 1px 2px rgb(4 6 18 / .6); }
+.pearl--glass .pearl__cap { background: linear-gradient(180deg, rgb(255 252 233 / .42), rgb(255 252 233 / 0) 80%); }
+
+@media (max-width: 480px) { .pearl__body { height: 52px; padding: 0 30px; } }
+@media (max-height: 460px) { .pearl__body { height: 48px; padding: 0 28px; } .pearl__text { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .pearl *, .pearl *::before { transition: none !important; } }

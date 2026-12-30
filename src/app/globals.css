@@ -11,7 +11,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-heading: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-white: #fdf6ed;  /* "white" is a warm cream everywhere, as on the palette's cobalt panel */
+  --color-white: #fffef6;  /* "white" is a warm cream everywhere */
 
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -24,6 +24,9 @@
   --color-signal: var(--signal);
   --color-signal-soft: var(--signal-soft);
   --color-signal-ink: var(--signal-ink);
+  --color-navy: var(--navy);
+  --color-creme: var(--creme);
+  --color-flame: var(--flame);
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -62,27 +65,34 @@
 
 :root {
   color-scheme: light;
-  /* Palette: Cobalt Dust #435A86, Persimmon #D66F46, Parchment #E3D5BB (taken from the founders' reference image) */
-  --ink: #22304d;          /* deep cobalt, for text */
-  --ink-2: #54607a;
-  --ink-3: #66676e;        /* darkened to pass WCAG AA (4.5:1) on parchment and cream */
-  --paper: #f6ead9;        /* light parchment page, warmed (same lightness) */
-  --paper-2: #e3d5bb;      /* parchment */
-  --line: #d6c8ad;
-  --night: #435a86;        /* cobalt dust */
-  --night-2: #364b73;
-  --signal: #d66f46;       /* persimmon */
-  --signal-soft: #f4dccf;
-  --signal-ink: #a24a26;   /* persimmon darkened for small text (4.5:1+); --signal stays for large marks */
+  /* Shades of the three brand colours: Creme (page), Neon Navy (text, buttons), Portland Orange (accents). */
+  --ink: #131936;
+  --ink-2: #484e70;
+  --ink-3: #62678a;
+  --paper: #fffce9;
+  --paper-2: #f3eed6;
+  --line: #e0dac0;
+  --night: #131936;
+  --night-2: #262e5c;
+  --signal: #ff5a36;
+  --signal-soft: #ffe2d6;
+  --signal-ink: #b8370f;
+
+  /* Brand colours: Neon Navy, Creme, Portland Orange. The landing screen and the logo use only these. */
+  --navy: #131936;
+  --navy-2: #1c2449;       /* navy, lifted: the soft light behind the logo */
+  --navy-3: #919cd0;       /* navy, lifted much further: the two words that are waiting (6:1 on navy) */
+  --creme: #fffce9;
+  --flame: #ff5a36;
 
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: #fdf6ed;
+  --card: #fffef6;
   --card-foreground: var(--ink);
-  --popover: #fdf6ed;
+  --popover: #fffef6;
   --popover-foreground: var(--ink);
   --primary: var(--night);
-  --primary-foreground: #fdf6ed;
+  --primary-foreground: #fffef6;
   --secondary: var(--paper-2);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-2);
@@ -132,75 +142,126 @@
   .h3 { font-size: clamp(1.35rem, 2vw, 1.7rem); font-weight: 600; letter-spacing: -0.025em; }
   .lede { font-size: clamp(1.06rem, 1.4vw, 1.25rem); line-height: 1.55; color: var(--ink-2); max-width: 40rem; }
   .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; }
-  .grain { background-image: radial-gradient(rgba(67,90,134,.09) 1px, transparent 1px); background-size: 22px 22px; }
-  .grain-night { background-image: radial-gradient(rgba(253,246,237,.10) 1px, transparent 1px); background-size: 22px 22px; }
+  .grain { background-image: radial-gradient(rgba(19,25,54,.07) 1px, transparent 1px); background-size: 22px 22px; }
+  .grain-night { background-image: radial-gradient(rgba(255,252,233,.10) 1px, transparent 1px); background-size: 22px 22px; }
 }
 
-/* One requestAnimationFrame timeline drives the page, shutters and two logo layers. */
-.brand-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
+/* ---------- Landing screen ---------- */
+/* It stays pinned while the rest of the page (.landing-sheet) slides up over it. */
+.landing {
+  --logo-w: min(88vw, 1180px, 104svh);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: 100svh;
+  overflow: clip;
+  background: var(--navy);
+  color: var(--creme);
 }
-.brand-intro__veil { position: absolute; inset: 0; }
-.brand-intro__pane {
-  position: absolute;
-  display: block;
+html:has(.landing) { background: var(--navy); }  /* overscroll above the landing stays navy */
+.landing-sheet {
+  position: relative;
+  z-index: 1;
+  border-radius: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0 0;
   background: var(--paper);
-  opacity: var(--intro-curtain-opacity, 1);
-  transform: scale(var(--intro-curtain-scale, 1));
-  will-change: transform, opacity;
 }
-.brand-intro__pane--top { inset: 0 0 auto; height: 50%; border-radius: 0 0 30px 30px; transform-origin: center top; }
-.brand-intro__pane--right { inset: 0 0 0 auto; width: 50%; border-radius: 30px 0 0 30px; transform-origin: right center; }
-.brand-intro__pane--bottom { inset: auto 0 0; height: 50%; border-radius: 30px 30px 0 0; transform-origin: center bottom; }
-.brand-intro__pane--left { inset: 0 auto 0 0; width: 50%; border-radius: 0 30px 30px 0; transform-origin: left center; }
-.brand-intro__identity { position: relative; z-index: 1; display: grid; place-items: center; transform: translateY(6vh); }
-.brand-intro__mark {
-  display: block;
-  width: clamp(100px, 13vw, 180px);
-  max-height: min(58vh, 390px);
-  overflow: visible;
-}
-.brand-intro__wordmark {
+/* Only the first section is clipped to the round corners. Clipping the whole page made scrolling stutter. */
+.landing-sheet > :first-child { border-radius: inherit; }
+.landing__light {
   position: absolute;
-  top: calc(100% + .15rem);
-  left: 50%;
-  color: var(--ink);
-  font-family: var(--font-brand-display), Impact, sans-serif;
-  font-size: clamp(2.2rem, 3.8vw, 3rem);
-  font-weight: 400;
-  line-height: .92;
-  letter-spacing: .09em;
+  z-index: -2;
+  inset: -6%;
+  background: radial-gradient(closest-side, var(--navy-2), var(--navy));
+}
+.landing__grain { position: absolute; z-index: -1; inset: 0; background: url("./grain.png"); opacity: .012; }
+/* The circles (src/lib/landing-field.ts) fade in once they are running. */
+.landing__field { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease-out; }
+.landing__field[data-on] { opacity: 1; }
+
+.landing__stage {
+  display: grid;
+  height: 100%;
+  place-content: center;
+  justify-items: center;
+  padding-top: 4svh;
+}
+.landing__logo { width: var(--logo-w); }
+.landing__words {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  width: var(--logo-w);
+  margin-top: clamp(14px, 3.4svh, 36px);
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, calc(var(--logo-w) * .0255), 1.8rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: .005em;
+}
+.landing__words > button { position: relative; justify-self: start; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.landing__words > :nth-child(2) { justify-self: center; }
+.landing__words > :last-child { justify-self: end; }
+.landing__words > button::after { content: ""; position: absolute; inset: -12px -16px; }  /* easier to tap */
+.landing__words span { color: var(--navy-3); transition: color .9s var(--ease-out); }
+.landing__words [aria-pressed="true"] span { color: var(--creme); }
+
+.landing__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(22px, 6.4svh, 64px); }
+.landing__cta, .landing__more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  border-radius: 99px;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
   white-space: nowrap;
-  opacity: var(--intro-body-opacity, 1);
-  transform: translateX(-50%) scale(var(--intro-body-scale, 1));
-  transform-origin: center top;
-  will-change: transform, opacity;
 }
-.brand-intro__arrow {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  transform: translate3d(0, var(--intro-arrow-y, 0px), 0);
-  opacity: var(--intro-arrow-opacity, 1);
-  will-change: transform, opacity;
+/* The button carries the logo's orange dot; on hover the dot grows until it fills the button. */
+.landing__cta { isolation: isolate; overflow: clip; padding: 0 28px 0 44px; background: var(--creme); color: var(--navy); }
+.landing__cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--flame);
+  clip-path: circle(4.5px at 27px 50%);
+  transition: clip-path .6s var(--ease-out);
 }
-.brand-intro__body {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(var(--intro-body-scale, 1));
-  opacity: var(--intro-body-opacity, 1);
-  will-change: transform, opacity;
+.landing__cta:active::before, .landing__cta:focus-visible::before { clip-path: circle(150% at 27px 50%); }
+.landing__more { padding: 0 26px; box-shadow: inset 0 0 0 1px rgb(255 252 233 / .28); transition: background .35s, box-shadow .35s; }
+.landing__cta, .landing__more { transition-property: background, box-shadow, transform; transition-duration: .35s; transition-timing-function: var(--ease-out); }
+.landing__cta:active, .landing__more:active { transform: scale(.98); }
+@media (max-width: 480px) {  /* keeps both buttons inside the logo's width */
+  .landing__actions { gap: 10px; }
+  .landing__cta { padding: 0 22px 0 40px; }
+  .landing__cta::before { clip-path: circle(4.5px at 24px 50%); }
+  .landing__more { padding: 0 20px; }
 }
-html[data-brand-intro="pending"] .brand-intro,
-html[data-brand-intro="active"] .brand-intro { visibility: visible; }
-html[data-brand-intro="pending"] .brand-site { opacity: 0; }
-html[data-brand-intro="active"] .brand-site { opacity: var(--intro-site-opacity, 0); will-change: opacity; }
+
+.landing__corners {
+  position: absolute;
+  inset: clamp(10px, 2.2svh, 22px) max(20px, 3.2vw) auto;
+  display: flex;
+  justify-content: space-between;
+  font-size: .9375rem;
+}
+.landing__corners a { padding-block: 12px; color: rgb(255 252 233 / .78); transition: color .3s; }
+
+@media (hover: hover) {
+  .landing__cta:hover::before { clip-path: circle(150% at 27px 50%); }
+  .landing__more:hover { background: rgb(255 252 233 / .08); box-shadow: inset 0 0 0 1px rgb(255 252 233 / .6); }
+  .landing__corners a:hover { color: var(--creme); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing__enter { animation: landing-enter .8s var(--ease-out) var(--enter, 0ms) both; }
+  /* Tied to the scrollbar by the browser itself, so it stays smooth on slow laptops. Browsers without it just skip it. */
+  @supports (animation-timeline: scroll()) {
+    .landing__stage { animation: landing-recede linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+  }
+}
+@keyframes landing-enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes landing-recede { to { transform: translateY(-9svh) scale(.9); } }  /* no fade: a faded creme turns grey */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }

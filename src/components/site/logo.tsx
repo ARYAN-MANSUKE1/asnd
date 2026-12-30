@@ -1,15 +1,33 @@
 import { cn } from "@/lib/utils";
-import { BrandSymbol } from "@/components/site/brand-symbol";
 
-export function Mark({ className }: { className?: string }) {
-  return <BrandSymbol className={cn("size-6", className)} />;
+// Traced from the founders' logo cut-out by tools/trace_logo.py in AI-BASE (8 pixels of 878,592 differ from it).
+// Do not retype the wordmark in a font or edit these paths by hand; re-run the script if the logo changes.
+const LETTERS = [
+  "M278.8 142.7L401.1 142.7L401.1 495.5L278.8 495.5L278.8 447.7C255.7 482.8 217.5 499.9 176.3 499.9C130.3 499.9 89.8 478.9 62.2 442.1C35.2 406.3 25.6 362.3 25.6 318.1C25.6 273.1 35.7 230.6 63.1 194.4C90.6 158 131.4 137.8 176.9 137.8C219.1 137.8 254.8 154.6 278.8 190ZM213.8 244.1C255.4 244.1 279.1 279.2 279.1 319.1C279.1 359.1 255.9 394.3 214.4 394.3C171.1 394.3 149.3 359.5 149.3 318.6C149.3 299.4 153.4 282.1 165.8 267C177.8 252.3 194.8 244.1 213.8 244.1Z",
+  "M631.7 152.3L569.4 241.6C561.9 239.7 558.6 237.8 550.7 237.8C538.8 237.8 529.2 242.3 520.8 250.8C513.7 258.1 506.6 269.7 506.6 280.1C506.6 291.1 514.5 300.3 525.9 300.3C563.8 300.3 612.3 207.6 685.8 207.6C738.5 207.6 782.3 254.2 782.3 309.3C782.3 389.7 701.7 493.8 615.5 493.8C592.3 493.8 573.3 487.2 553.5 475.4L618.3 381.4C625.2 384.4 629.2 386.1 636.9 386.1C662.4 386.1 686.3 359.2 686.3 337.5C686.3 325.6 677.7 316.1 665.9 316.1C652.2 316.1 636.8 331.2 626.6 340.1C614.4 350.6 603 361.6 590.9 372C566.8 392.8 541.5 410.3 508.5 410.3C480.9 410.3 457 397.4 438.4 377.5C419.2 356.8 411.3 333.2 411.3 305.3C411.3 264.1 431.8 222 458.1 191.2C486.3 158.4 521.8 133.9 566.5 133.9C589.4 133.9 612 140.9 631.7 152.3Z",
+  "M792.9 142.7L915.1 142.7L915.1 190C941.9 155.5 978 138.6 1021.5 138.6C1058.1 138.6 1094.2 152.1 1118.3 180.3C1131 195.1 1137.7 208.8 1144 226.9C1147.2 236 1148.7 243.5 1150.3 252.8C1150.8 255.9 1153.6 278.6 1153.6 280.1L1153.6 495.6L1031.6 495.6L1031.6 296.5C1031.6 293.1 1028.1 279.4 1026.3 275.1C1023.3 268 1019.8 262 1014.3 256.5C1003.5 245.8 989.1 240.7 974 240.7C958.7 240.7 943.3 245.7 932.4 256.8C922.9 266.5 915.1 285 915.1 297.7L915.1 495.6L792.9 495.6Z",
+  "M1418.6 28.4L1540.8 28.4L1540.8 495.6L1418.6 495.6L1418.6 448.6C1394.2 482.8 1358.5 499.8 1316.8 499.8C1270.6 499.8 1230.7 479.7 1202.5 443.1C1174.9 407.4 1165.6 363.3 1165.6 319.1C1165.6 274 1175 232 1202.3 195.3C1229.3 159 1270.9 137.8 1316.1 137.8C1357.8 137.8 1394.8 154.5 1418.6 189.5ZM1354 243.9C1394.9 243.9 1419.2 279.8 1419.2 319C1419.2 358 1396 394.2 1354.7 394.2C1310.6 394.2 1289.3 359.7 1289.3 318.8C1289.3 278.9 1312.7 243.9 1354 243.9Z",
+];
+
+/** The asnd. wordmark. Letters take the text colour; the dot is always the brand orange. Size it by width or height. */
+export function Logo({ className, label }: { className?: string; label?: string }) {
+  return (
+    <svg
+      viewBox="25.6 28.4 1612.8 471.5"
+      xmlns="http://www.w3.org/2000/svg"
+      className={cn("block", className)}
+      focusable="false"
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+    >
+      <g fill="currentColor" fillRule="evenodd">
+        {LETTERS.map((d) => <path key={d.slice(0, 12)} d={d} />)}
+      </g>
+      <ellipse cx="1596.8" cy="461.1" rx="41.6" ry="38.5" className="fill-flame" />
+    </svg>
+  );
 }
 
-export function Logo({ className }: { className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center gap-2 font-heading text-[1.15rem] font-semibold tracking-[-0.03em]", className)}>
-      <Mark className="size-[22px]" />
-      ASND
-    </span>
-  );
+/** The name inside a line of text: always the logo, never typed. As tall as the letters around it and standing on the same line. */
+export function Name({ className }: { className?: string }) {
+  return <Logo label="asnd." className={cn("inline-block h-[.72em] w-auto align-[-.007em]", className)} />;
 }

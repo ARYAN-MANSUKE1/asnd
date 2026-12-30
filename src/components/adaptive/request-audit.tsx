@@ -8,6 +8,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { site } from "@/lib/site";
+import { Name } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 
 const field = "min-h-12 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-night focus:ring-2 focus:ring-signal/30 aria-[invalid=true]:border-destructive";
@@ -160,7 +161,7 @@ export function RequestAudit() {
                 ))}
               </ol>
 
-              <form onSubmit={submit} noValidate>
+              <form onSubmit={submit} noValidate data-vibration-ignore>
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={v.website} onChange={(e) => set("website", e.target.value)} />
                 <AnimatePresence mode="wait" initial={false}>
                   {step === 0 && (
@@ -212,9 +213,9 @@ export function RequestAudit() {
                       </fieldset>
                       <div>
                         <label className="flex items-start gap-3 text-[15px] leading-relaxed text-ink-2">
-                          <input id="f-consent" type="checkbox" checked={v.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 size-5 shrink-0 accent-[#435a86]"
+                          <input id="f-consent" type="checkbox" checked={v.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 size-5 shrink-0 accent-navy"
                             aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "f-consent-err" : undefined} />
-                          <span>I agree that ASND may use these details to reply to this request, as described in the <Link href="/privacy/" className="underline">privacy policy</Link>.<Req /></span>
+                          <span>I agree that <Name /> may use these details to reply to this request, as described in the <Link href="/privacy/" className="underline">privacy policy</Link>.<Req /></span>
                         </label>
                         {errors.consent && <p id="f-consent-err" className="mt-2 text-sm text-destructive">{errors.consent}</p>}
                       </div>
