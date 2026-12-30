@@ -1,0 +1,4 @@
+:HL["/asnd/_next/static/css/0f10414740dcc17b.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"_not-found","h":64,"c":"$Q2"}]]
+0:{"b":"gUmQ4gXp07B83wopD9hc7","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
