@@ -9,7 +9,7 @@ export default function NotFound() {
         <p className="lede mx-auto mt-5">It may have moved, or the link may be mistyped.</p>
         <div className="mt-9 flex justify-center gap-3">
           <ButtonLink href="/">Back to home</ButtonLink>
-          <ButtonLink href="/contact/" variant="ghost" arrow={false}>Request an audit</ButtonLink>
+          <ButtonLink href="/request-audit/" variant="ghost" arrow={false}>Request an audit</ButtonLink>
         </div>
       </div>
     </section>
